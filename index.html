@@ -1,0 +1,4578 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموسوعة المدرسية - اجتماعيات الثاني متوسط</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+            direction: rtl;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+            transition: all 0.5s ease-in-out;
+            background-color: #161b22;
+        }
+        .stage-silver {
+            background-color: #c0c0c0;
+            color: #000;
+        }
+        .stage-silver .btn-option, .stage-silver .timer {
+            background-color: #e0e0e0;
+            color: #000;
+        }
+        .stage-gold {
+            background-color: #ffd700;
+            color: #000;
+        }
+        .stage-gold .btn-option, .stage-gold .timer {
+            background-color: #ffe87c;
+            color: #000;
+        }
+        .stage-diamond {
+            background-color: #b9f2ff;
+            color: #000;
+        }
+        .stage-diamond .btn-option, .stage-diamond .timer {
+            background-color: #e0faff;
+            color: #000;
+        }
+        .btn-start, .btn-restart, .btn-back, .btn-undo {
+            padding: 1rem 2.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            background-color: #238636;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .btn-start:disabled, .btn-undo:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-start:hover:not(:disabled), .btn-restart:hover, .btn-back:hover, .btn-undo:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn-option {
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.75rem;
+            border: 2px solid #555;
+            text-align: right;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
+            background-color: #21262d;
+            color: #c9d1d9;
+        }
+        .btn-option:hover {
+            transform: translateY(-2px);
+            border-color: #8b949e;
+        }
+        .correct {
+            background-color: #238636 !important;
+            color: #fff !important;
+        }
+        .incorrect {
+            background-color: #da3633 !important;
+            color: #fff !important;
+        }
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            background-color: #21262d;
+            color: #c9d1d9;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+            transition: background-color 0.5s;
+        }
+        .stage-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        .info-item {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .sound-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: #21262d;
+            border: 2px solid #30363d;
+            color: #c9d1d9;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .json-input-container {
+            margin-top: 1.5rem;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background-color: #21262d;
+        }
+        .json-input-container label {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 20;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content {
+            background-color: #161b22;
+            margin: 15% auto;
+            padding: 2rem;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-btn:hover, .close-btn:focus {
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            margin-top: 2rem;
+        }
+        .chapter-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #000;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .chapter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+        }
+        .chapter-card-1 { background-color: #fca5a5; }
+        .chapter-card-2 { background-color: #fed7aa; }
+        .chapter-card-3 { background-color: #fde68a; }
+        .chapter-card-4 { background-color: #d9f99d; }
+        .chapter-card-5 { background-color: #a7f3d0; }
+        .chapter-card-6 { background-color: #bae6fd; }
+        .chapter-card-7 { background-color: #bfdbfe; }
+        .chapter-card-8 { background-color: #c4b5fd; }
+        .chapter-card-9 { background-color: #e9d5ff; }
+        .chapter-card-10 { background-color: #fbcfe8; }
+        .intro-text-silver {
+            color: #d1d5db;
+            font-weight: normal;
+        }
+        .intro-desc-silver {
+            color: #fcd34d;
+            font-weight: 700;
+        }
+        .puzzle-container {
+            background-color: #1f2937;
+            padding: 2rem;
+            border-radius: 1rem;
+        }
+        .puzzle-question {
+            background-color: #374151;
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        .puzzle-answer-box {
+            height: 4rem;
+            font-size: 1.5rem;
+            background-color: #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            text-align: right;
+            color: #000000;
+            outline: none;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+        .puzzle-answer-box:focus {
+            border-color: #4299e1;
+        }
+        .check-btn {
+            background-color: #f6ad55;
+            color: #fff;
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+        }
+        .check-btn:hover {
+            background-color: #dd6b20;
+        }
+        .status-box {
+            background-color: #90cdf4;
+            color: #2d3748;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        .letter-btn {
+            background-color: #4ade80;
+            color: #000;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: transform 0.1s, opacity 0.5s;
+            min-width: 60px;
+        }
+        .letter-btn:hover {
+            transform: scale(1.05);
+        }
+        .letter-btn.used {
+            opacity: 0.0;
+            pointer-events: none;
+        }
+        .segments-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+        .space-btn {
+            background-color: #a0aec0;
+            color: #000;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            transition: background-color 0.2s;
+        }
+        .space-btn:hover {
+            background-color: #718096;
+        }
+        .millionaire-container {
+            background: linear-gradient(to bottom, #001f3f, #000d1a);
+            color: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 20px rgba(0, 128, 255, 0.5);
+            width: 100%;
+            text-align: center;
+        }
+        .millionaire-question-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        .millionaire-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .millionaire-option-btn {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            border-radius: 1rem;
+            padding: 1rem;
+            font-size: 1.2rem;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .millionaire-option-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        .millionaire-options.correct { background-color: #238636; border-color: #238636; }
+        .millionaire-options.incorrect { background-color: #da3633; border-color: #da3633; }
+        .millionaire-options-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+        }
+        .millionaire-level-list {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-family: 'Tajawal', sans-serif;
+            margin-top: 1rem;
+            list-style: none;
+            padding: 0;
+        }
+        .millionaire-level-list li {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            width: 150px;
+            text-align: right;
+        }
+        .millionaire-level-list li.current {
+            background-color: #ffd700;
+            color: #000;
+            font-weight: bold;
+        }
+        .millionaire-help-icon {
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 2px solid #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .millionaire-help-icon:hover {
+            transform: scale(1.1);
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .millionaire-help-icon.used {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <audio id="sound-correct" src="https://c.top4top.io/m_35291r2sw1.mp3" preload="auto"></audio>
+    <audio id="sound-incorrect" src="https://d.top4top.io/m_3529ezyds2.mp3" preload="auto"></audio>
+    <audio id="sound-transition" src="https://f.top4top.io/m_35293slse1.mp3" preload="auto"></audio>
+    <button id="sound-toggle-btn" class="sound-btn">إيقاف الصوت</button>
+
+    <div id="app" class="container">
+        <!-- Main content will be dynamically generated here -->
+    </div>
+
+    <!-- Modal for messages -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="hideMessageModal()">&times;</span>
+            <p id="modalMessage" class="text-xl"></p>
+        </div>
+    </div>
+    
+    <!-- Modal for surprise content -->
+    <div id="surpriseModal" class="modal">
+        <div class="modal-content text-white">
+            <span class="close-btn" onclick="hideSurpriseModal()">&times;</span>
+            <div id="surpriseContent" class="text-xl text-center"></div>
+        </div>
+    </div>
+
+    <!-- Modal for lifelines -->
+    <div id="lifelineModal" class="modal">
+        <div class="modal-content text-white text-right">
+            <span class="close-btn" onclick="hideLifelineModal()">&times;</span>
+            <h2 id="lifelineTitle" class="text-2xl font-bold mb-4"></h2>
+            <div id="lifelineBody" class="text-lg"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const app = document.getElementById('app');
+            const soundCorrect = document.getElementById('sound-correct');
+            const soundIncorrect = document.getElementById('sound-incorrect');
+            const soundTransition = document.getElementById('sound-transition');
+            const soundToggleBtn = document.getElementById('sound-toggle-btn');
+            const messageModal = document.getElementById('messageModal');
+            const modalMessage = document.getElementById('modalMessage');
+            const surpriseModal = document.getElementById('surpriseModal');
+            const surpriseContentEl = document.getElementById('surpriseContent');
+            const lifelineModal = document.getElementById('lifelineModal');
+            const lifelineTitle = document.getElementById('lifelineTitle');
+            const lifelineBody = document.getElementById('lifelineBody');
+            
+            let soundsEnabled = true;
+            let currentStage = 'silver';
+            let totalScore = 0;
+            let wrongAttempts = 0;
+            let questionsUsed = new Set();
+            let timerInterval;
+            let currentQuestionSet;
+            let encyclopediaQuestions = [];
+            let encyclopediaIndex = 0;
+            let currentTrueFalseQuestions = [];
+            let trueFalseIndex = 0;
+            let trueFalseScore = 0;
+            let puzzleQuestions = [];
+            let puzzleScore = 0;
+            let puzzleAnswers = [];
+            let answeredQuestionIndices = new Set();
+            let currentUsedButtons = [];
+            let puzzleLevel = 1;
+
+            let millionaireQuestions = [];
+            let millionaireQuestionIndex = 0;
+            let millionaireCurrentAmount = 0;
+            let safeAmount = 0;
+            let used5050 = false;
+            let usedCallFriend = false;
+            let usedAudience = false;
+            let isQuestionLocked = false;
+
+            const millionaireAmounts = [
+                "100", "200", "300", "500", "1,000",
+                "2,000", "4,000", "8,000", "16,000", "32,000",
+                "64,000", "125,000", "250,000", "500,000", "1,000,000"
+            ];
+
+            const surpriseContent = [
+                { type: "fact", content: "قلب الروبيان يقع في رأسه." },
+                { type: "joke", content: "لماذا لم يذهب الكرسي إلى المدرسة؟ لأنه كرسي وكسول! 😂" },
+                { type: "image", content: "اكتشف روعة الفضاء، فالمعرفة لا حدود لها.", image: "https://i.ibb.co/6P01J2F/space.png" },
+                { type: "fact", content: "الفيل هو الحيوان الوحيد الذي لا يستطيع القفز." },
+                { type: "joke", content: "ماذا قال البحر عندما رأى البحر الآخر؟ لا شيء، فقط لوّح له بيديه. 👋" },
+                { type: "image", content: "لكل مشكلة حل، كن مبتكراً.", image: "https://i.ibb.co/YyY7y25/problem-solution.png" },
+                { type: "fact", content: "يوجد أكثر من 1,400 نوع من الخفافيش في العالم." },
+                { type: "joke", content: "ماذا تفعل النملة عندما تضعف؟ تأخذ فيتامين نون." },
+                { type: "story", title: "قصة مضحكة", content: "كان الأستاذ يشرح لطلابه كيف أن الوراثة تحدد شكل الإنسان، فقال: 'ألا ترون يا أولاد أنكم تشبهون آباءكم؟' صرخ أحد التلاميذ: 'يا أستاذ، أبي أصلع!' فضحك الجميع." },
+                { type: "story", title: "قصة واقعية", content: "تحدث قصة حقيقية عن عامل نظافة في إحدى الدول الفقيرة، كان يعمل بجد طوال حياته ليدخر المال. في يوم من الأيام، وجد حقيبة مليئة بالذهب والمجوهرات، ولكنه لم يتردد في تسليمها للشرطة. بعدها بفترة، عاد صاحب الحقيبة الغني وشكره وأعطاه مكافأة كبيرة غيرت حياته وحياة عائلته." },
+                { type: "image", content: "ابتسم فالحياة أجمل بابتسامتك.", image: "https://i.ibb.co/3s6xW1T/happy.png" }
+            ];
+            let usedSurpriseContentIndices = new Set();
+
+            const stages = {
+                silver: {
+                    title: "المرحلة الفضية",
+                    points: 50,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-silver'
+                },
+                gold: {
+                    title: "المرحلة الذهبية",
+                    points: 100,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-gold'
+                },
+                diamond: {
+                    title: "المرحلة الماسية",
+                    points: 200,
+                    time: 30,
+                    questionsCount: 10,
+                    className: 'stage-diamond'
+                }
+            };
+
+            const chapters = [
+                { id: 1, name: "الفصل الأول", color: "fca5a5" },
+                { id: 2, name: "الفصل الثاني", color: "fed7aa" },
+                { id: 3, name: "الفصل الثالث", color: "fde68a" },
+                { id: 4, name: "الفصل الرابع", color: "d9f99d" },
+                { id: 5, name: "الفصل الخامس", color: "a7f3d0" },
+                { id: 6, name: "الفصل السادس", color: "bae6fd" },
+              
+            ];
+            // بداية الأسئلة الافتراضية
+            const defaultQuestions = [
+                // بداية أسئلة الفصل الأول
+                {
+                    id: 1,
+                   "silver": [
+    {
+      "q": "ما هو الموقع الفلكي للعالم العربي؟",
+      "options": ["بين خطي طول 17 غرباً و60 شرقاً", "بين خطي طول 10 غرباً و50 شرقاً", "بين خطي طول 20 غرباً و70 شرقاً", "بين خطي طول 5 غرباً و40 شرقاً"],
+      "correct": "بين خطي طول 17 غرباً و60 شرقاً"
+    },
+    {
+      "q": "ما هي المساحة التقريبية للعالم العربي؟",
+      "options": ["10 مليون كم²", "13.53 مليون كم²", "15 مليون كم²", "8 مليون كم²"],
+      "correct": "13.53 مليون كم²"
+    },
+    {
+      "q": "ما هي نسبة المساحة العربية في القسم الأفريقي؟",
+      "options": ["50.8%", "60.8%", "70.8%", "80.8%"],
+      "correct": "70.8%"
+    },
+    {
+      "q": "ما هي أهم الممرات البحرية التي يشرف عليها العالم العربي؟",
+      "options": ["مضيق جبل طارق وقناة السويس", "مضيق ماجلان وقناة بنما", "مضيق بيرنج وقناة كيل", "مضيق دوفر وقناة السويس"],
+      "correct": "مضيق جبل طارق وقناة السويس"
+    },
+    {
+      "q": "ما هي أقسام تضاريس العالم العربي الرئيسية؟",
+      "options": ["الجبال والهضاب والسهول", "الأنهار والبحيرات والصحاري", "السهول والوديان والصحاري", "الجبال والأنهار والهضاب"],
+      "correct": "الجبال والهضاب والسهول"
+    },
+    {
+      "q": "ما هو أعلى ارتفاع في العالم العربي؟",
+      "options": ["جبل إيفرست", "جبل طوبقال", "جبل كليمنجارو", "جبل الجرمق"],
+      "correct": "جبل طوبقال"
+    },
+    {
+      "q": "أين يقع جبل طوبقال؟",
+      "options": ["المغرب", "الجزائر", "لبنان", "العراق"],
+      "correct": "المغرب"
+    },
+    {
+      "q": "ما هي أنواع الجبال حسب تكوينها في العالم العربي؟",
+      "options": ["الالتوائية والانكسارية", "البركانية والرسوبية", "الجرانيتية والبازلتية", "الطبقية والبلورية"],
+      "correct": "الالتوائية والانكسارية"
+    },
+    {
+      "q": "ما هي السلاسل الجبلية في شمال العراق؟",
+      "options": ["جبال التوائية", "جبال انكسارية", "جبال بركانية", "جبال رسوبية"],
+      "correct": "جبال التوائية"
+    },
+    {
+      "q": "ما هو أعلى جبل في العراق؟",
+      "options": ["جبل هلكرد", "جبل سنجار", "جبل سيناء", "جبل الشيخ"],
+      "correct": "جبل هلكرد"
+    },
+    {
+      "q": "كم يبلغ ارتفاع جبل هلكرد؟",
+      "options": ["2600 م", "3000 م", "3600 م", "4000 م"],
+      "correct": "3600 م"
+    },
+    {
+      "q": "ما هي سلسلة الجبال في بلاد الشام؟",
+      "options": ["التوائية وانكسارية", "بركانية فقط", "رسوبية فقط", "جرانيتية فقط"],
+      "correct": "التوائية وانكسارية"
+    },
+    {
+      "q": "ما هو أعلى قمة في جبال لبنان الغربية؟",
+      "options": ["3088 م", "2500 م", "3500 م", "4000 م"],
+      "correct": "3088 م"
+    },
+    {
+      "q": "ما هي أقسام جبال البحر الأحمر الشرقية؟",
+      "options": ["مدين والحجاز وعسير واليمن", "الشام والعراق والمغرب", "السعودية واليمن وعمان", "مصر والسودان وإريتريا"],
+      "correct": "مدين والحجاز وعسير واليمن"
+    },
+    {
+      "q": "ما هي سلسلة جبال الأطلس؟",
+      "options": ["جبال التوائية", "جبال انكسارية", "جبال بركانية", "جبال رسوبية"],
+      "correct": "جبال التوائية"
+    },
+    {
+      "q": "ما هي الهضاب في العالم العربي؟",
+      "options": ["المظهر التضاريسي المميز", "أقل التضاريس انتشاراً", "مناطق ساحلية فقط", "مناطق جبلية فقط"],
+      "correct": "المظهر التضاريسي المميز"
+    },
+    {
+      "q": "ما هي أنواع السهول في العالم العربي؟",
+      "options": ["الساحلية والفيضية والرسوبية", "الجبلية والهضبية", "الصحراوية والرملية", "الزراعية والصناعية"],
+      "correct": "الساحلية والفيضية والرسوبية"
+    },
+    {
+      "q": "ما هي أهمية التضاريس في النشاط الاقتصادي؟",
+      "options": ["توفر المعادن والثروات الطبيعية", "توفير المياه فقط", "توفير المناخ المعتدل", "توفير الطرق فقط"],
+      "correct": "توفر المعادن والثروات الطبيعية"
+    },
+    {
+      "q": "ما هو تعريف المناخ؟",
+      "options": ["دراسة معدلات أحوال الطقس لفترة طويلة", "دراسة الطقس ليوم واحد", "درجة الحرارة فقط", "كمية الأمطار فقط"],
+      "correct": "دراسة معدلات أحوال الطقس لفترة طويلة"
+    },
+    {
+      "q": "ما هي العوامل المؤثرة في مناخ العالم العربي؟",
+      "options": ["الموقع الفلكي والجغرافي والتضاريس", "الزراعة فقط", "الصناعة فقط", "التجارة فقط"],
+      "correct": "الموقع الفلكي والجغرافي والتضاريس"
+    },
+    {
+      "q": "كيف يؤثر الغطاء النباتي على المناخ؟",
+      "options": ["يعمل على تلطيف درجات الحرارة", "يزيد من درجة الحرارة", "يقلل من الرطوبة", "يزيد من سرعة الرياح"],
+      "correct": "يعمل على تلطيف درجات الحرارة"
+    },
+    {
+      "q": "ما هي أشد جهات العالم العربي حرارة؟",
+      "options": ["الأقسام الوسطى (الصحراء)", "المناطق الساحلية", "المناطق الجبلية", "المناطق الشمالية"],
+      "correct": "الأقسام الوسطى (الصحراء)"
+    },
+    {
+      "q": "متى تكثر الأمطار في العالم العربي؟",
+      "options": ["فصل الشتاء", "فصل الصيف", "فصل الربيع", "فصل الخريف"],
+      "correct": "فصل الشتاء"
+    },
+    {
+      "q": "ما هي الأقاليم المناخية في العالم العربي؟",
+      "options": ["بحر المتوسط وشبه الجاف والصحراوي والمداري والاستوائي", "المعتدل فقط", "الحار فقط", "البارد فقط"],
+      "correct": "بحر المتوسط وشبه الجاف والصحراوي والمداري والاستوائي"
+    },
+    {
+      "q": "ما هو نبات إقليم البحر المتوسط؟",
+      "options": ["الغابات دائمة الخضرة", "الصبار فقط", "الحشائش القصيرة", "الأشجار الشوكية"],
+      "correct": "الغابات دائمة الخضرة"
+    },
+    {
+      "q": "ما هي خصائص إقليم المناخ الصحراوي؟",
+      "options": ["ارتفاع الحرارة والجفاف", "كثرة الأمطار", "برودة دائمة", "رطوبة عالية"],
+      "correct": "ارتفاع الحرارة والجفاف"
+    },
+    {
+      "q": "ما هي الموارد المائية في العالم العربي؟",
+      "options": ["الأمطار والأنهار والمياه الجوفية", "البحار فقط", "المحيطات فقط", "الينابيع فقط"],
+      "correct": "الأمطار والأنهار والمياه الجوفية"
+    },
+    {
+      "q": "ما هي نسبة المساحة التي تستلم أمطاراً أقل من 200 ملم؟",
+      "options": ["20%", "50%", "80%", "100%"],
+      "correct": "80%"
+    },
+    {
+      "q": "ما هي أطول أنهار العالم العربي؟",
+      "options": ["دجلة والفرات والنيل", "العاصي وبردى", "جوبا وشبيلي", "سبو وبورقراق"],
+      "correct": "دجلة والفرات والنيل"
+    },
+    {
+      "q": "من أين ينبع نهر الفرات؟",
+      "options": ["الاراضي التركية", "الاراضي السورية", "الاراضي العراقية", "الاراضي الإيرانية"],
+      "correct": "الاراضي التركية"
+    },
+    {
+      "q": "ما هي روافد نهر الفرات في سوريا؟",
+      "options": ["البليخ والخابور", "الزاب الكبير والصغير", "ديالى والعظيم", "العاصي وبردى"],
+      "correct": "البليخ والخابور"
+    },
+    {
+      "q": "كم يبلغ طول نهر الفرات؟",
+      "options": ["2940 كم", "2000 كم", "3500 كم", "4000 كم"],
+      "correct": "2940 كم"
+    },
+    {
+      "q": "من أين ينبع نهر دجلة؟",
+      "options": ["الاراضي التركية", "الاراضي السورية", "الاراضي العراقية", "الاراضي الإيرانية"],
+      "correct": "الاراضي التركية"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي روافد نهر دجلة؟",
+      "options": ["الخابور والزاب الكبير والزاب الصغير والعظيم وديالى", "البليخ والخابور فقط", "العاصي وبردى فقط", "جوبا وشبيلي فقط"],
+      "correct": "الخابور والزاب الكبير والزاب الصغير والعظيم وديالى"
+    },
+    {
+      "q": "كم يبلغ طول نهر دجلة؟",
+      "options": ["1900 كم", "2500 كم", "3000 كم", "3500 كم"],
+      "correct": "1900 كم"
+    },
+    {
+      "q": "من أين ينبع نهر النيل؟",
+      "options": ["هضبة البحيرات في أفريقيا", "الاراضي التركية", "الاراضي السورية", "الاراضي العراقية"],
+      "correct": "هضبة البحيرات في أفريقيا"
+    },
+    {
+      "q": "ما هي روافد نهر النيل؟",
+      "options": ["بحر العرب وبحر الغزال والنيل الأزرق", "البليخ والخابور فقط", "الزاب الكبير والصغير فقط", "ديالى والعظيم فقط"],
+      "correct": "بحر العرب وبحر الغزال والنيل الأزرق"
+    },
+    {
+      "q": "كم يبلغ طول نهر النيل؟",
+      "options": ["6700 كم", "5000 كم", "6000 كم", "7000 كم"],
+      "correct": "6700 كم"
+    },
+    {
+      "q": "ما هي أنهار بلاد الشام القصيرة؟",
+      "options": ["الليطاني والعاصي", "دجلة والفرات", "النيل فقط", "جوبا وشبيلي"],
+      "correct": "الليطاني والعاصي"
+    },
+    {
+      "q": "ما هي أنهار المغرب العربي التي تصب في المتوسط؟",
+      "options": ["المجردة والشليف والملوية", "سبو وبورقراق فقط", "ام الربيع والسوس فقط", "جوبا وشبيلي فقط"],
+      "correct": "المجردة والشليف والملوية"
+    },
+    {
+      "q": "ما هي أنهار المغرب العربي التي تصب في الأطلسي؟",
+      "options": ["سبو وبورقراق وام الربيع وتنسفت والسوس", "المجردة والشليف فقط", "الملوية فقط", "الليطاني والعاصي فقط"],
+      "correct": "سبو وبورقراق وام الربيع وتنسفت والسوس"
+    },
+    {
+      "q": "ما هي أنهار الصومال؟",
+      "options": ["جوبا وشبيلي", "دجلة والفرات", "النيل فقط", "الليطاني والعاصي"],
+      "correct": "جوبا وشبيلي"
+    },
+    {
+      "q": "ما هي الأنهار الداخلية في العالم العربي؟",
+      "options": ["الأردن وبردى", "دجلة والفرات", "النيل فقط", "جوبا وشبيلي"],
+      "correct": "الأردن وبردى"
+    },
+    {
+      "q": "ما هي بحيرات العالم العربي؟",
+      "options": ["طبرية ونو وناصر والثرثار", "المتوسط والأحمر فقط", "العربي والأطلسي فقط", "الهادئ والهندي فقط"],
+      "correct": "طبرية ونو وناصر والثرثار"
+    },
+    {
+      "q": "ما هي أهمية المياه الجوفية؟",
+      "options": ["المشاريع الإروائية ومصدر للمياه", "للسباحة فقط", "للصيد فقط", "للنقل فقط"],
+      "correct": "المشاريع الإروائية ومصدر للمياه"
+    },
+    {
+      "q": "ما هو الموقع الجغرافي للعالم العربي؟",
+      "options": ["جنوب غرب آسيا وشمال أفريقيا", "شرق آسيا فقط", "غرب أفريقيا فقط", "أوروبا فقط"],
+      "correct": "جنوب غرب آسيا وشمال أفريقيا"
+    },
+    {
+      "q": "ما هي أهمية موقع العالم العربي؟",
+      "options": ["حلقة وصل بين شرق العالم وغربه", "عزل بين القارات", "بعد عن الطرق التجارية", "عدم الإشراف على مضائق"],
+      "correct": "حلقة وصل بين شرق العالم وغربه"
+    },
+    {
+      "q": "ما هي المسطحات المائية المشرفة عليها العالم العربي؟",
+      "options": ["المتوسط والأحمر والأطلسي والهندي والعربي", "الهادئ فقط", "المتجمد فقط", "البلطيق فقط"],
+      "correct": "المتوسط والأحمر والأطلسي والهندي والعربي"
+    },
+    {
+      "q": "ما هو أدنى انخفاض في العالم العربي؟",
+      "options": ["منخفض البحر الميت", "منخفض القطارة", "منخفض الحبانية", "منخفض الثرثار"],
+      "correct": "منخفض البحر الميت"
+    },
+    {
+      "q": "كم يبلغ انخفاض البحر الميت؟",
+      "options": ["400 م تحت سطح البحر", "200 م تحت سطح البحر", "100 م تحت سطح البحر", "50 م تحت سطح البحر"],
+      "correct": "400 م تحت سطح البحر"
+    },
+    {
+      "q": "ما هي العوامل المؤثرة في تشكيل السطح؟",
+      "options": ["الحركات الأرضية وعوامل النحت والإرساب", "المناخ فقط", "الزراعة فقط", "الصناعة فقط"],
+      "correct": "الحركات الأرضية وعوامل النحت والإرساب"
+    },
+    {
+      "q": "ما هي الحركات الأرضية الالتوائية؟",
+      "options": ["حركات شكلت السلاسل الجبلية", "حركات بركانية فقط", "حركات انكسارية فقط", "حركات تكتونية فقط"],
+      "correct": "حركات شكلت السلاسل الجبلية"
+    },
+    {
+      "q": "ما هي حركات التصدع والانكسار؟",
+      "options": ["حركات شكلت البحر الأحمر والأخدود", "حركات التوائية فقط", "حركات بركانية فقط", "حركات رسوبية فقط"],
+      "correct": "حركات شكلت البحر الأحمر والأخدود"
+    },
+    {
+      "q": "ما هي عوامل النحت والإرساب؟",
+      "options": ["الرياح والمياه الجارية", "البراكين فقط", "الزلازل فقط", "الحركات التكتونية فقط"],
+      "correct": "الرياح والمياه الجارية"
+    },
+    {
+      "q": "ما هي أهمية الجبال في الموارد المائية؟",
+      "options": ["تغذية الأنهار والعيون والينابيع", "تقلل من المياه", "تمنع سقوط الأمطار", "تزيد من الجفاف"],
+      "correct": "تغذية الأنهار والعيون والينابيع"
+    },
+    {
+      "q": "ما هي أهمية المناطق الجبلية في السياحة؟",
+      "options": ["الاصطياف والسياحة", "الصيد فقط", "الزراعة فقط", "التعدين فقط"],
+      "correct": "الاصطياف والسياحة"
+    },
+    {
+      "q": "ما هي أهمية الهضاب؟",
+      "options": ["المراعي الطبيعية", "عدم وجود حياة", "قلة الأمطار فقط", "ارتفاع الحرارة فقط"],
+      "correct": "المراعي الطبيعية"
+    },
+    {
+      "q": "ما هي أهمية السهول؟",
+      "options": ["كثافة سكانية ونشاط اقتصادي", "قلة السكان فقط", "عدم الزراعة", "قلة المياه"],
+      "correct": "كثافة سكانية ونشاط اقتصادي"
+    },
+    {
+      "q": "ما هو المدى الحراري؟",
+      "options": ["الفرق بين درجات الحرارة صيفاً وشتاء", "درجة الحرارة فقط", "كمية الأمطار فقط", "الرطوبة فقط"],
+      "correct": "الفرق بين درجات الحرارة صيفاً وشتاء"
+    },
+    {
+      "q": "ما هو إقليم المناخ شبه الجاف؟",
+      "options": ["منطقة انتقالية بين المتوسط والصحراوي", "منطقة استوائية", "منطقة قطبية", "منطقة مدارية"],
+      "correct": "منطقة انتقالية بين المتوسط والصحراوي"
+    },
+    {
+      "q": "ما هي نباتات الإقليم شبه الجاف؟",
+      "options": ["أعشاب قصيرة (السهوب)", "غابات كثيفة", "أشجار صنوبر", "نخيل فقط"],
+      "correct": "أعشاب قصيرة (السهوب)"
+    },
+    {
+      "q": "ما هي خصائص الإقليم المداري المطير؟",
+      "options": ["أمطار صيفية ومدى حراري قليل", "جفاف دائم", "برودة دائمة", "أمطار شتوية فقط"],
+      "correct": "أمطار صيفية ومدى حراري قليل"
+    },
+    {
+      "q": "ما هي نباتات الإقليم المداري المطير؟",
+      "options": ["حشائش السافانا", "غابات صنوبر", "أشجار سنديان", "نباتات صبار"],
+      "correct": "حشائش السافانا"
+    },
+    {
+      "q": "ما هي خصائص الإقليم الاستوائي؟",
+      "options": ["قلة المدى الحراري وأمطار كثيرة", "جفاف دائم", "برودة دائمة", "أمطار قليلة"],
+      "correct": "قلة المدى الحراري وأمطار كثيرة"
+    },
+    {
+      "q": "ما هي نباتات الإقليم الاستوائي؟",
+      "options": ["غابات مدارية كثيفة", "حشائش قصيرة", "أشجار سنديان", "نباتات صبار"],
+      "correct": "غابات مدارية كثيفة"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي أهمية المياه الجوفية في المناطق الصحراوية؟",
+      "options": ["مصدر رئيسي للمياه والاستقرار", "غير مهمة", "للسباحة فقط", "للصيد فقط"],
+      "correct": "مصدر رئيسي للمياه والاستقرار"
+    },
+    {
+      "q": "ما هي العيون المعدنية الحارة؟",
+      "options": ["ينابيع للاستشفاء والسياحة", "مياه عادية", "مياه مالحة فقط", "مياه ملوثة"],
+      "correct": "ينابيع للاستشفاء والسياحة"
+    },
+    {
+      "q": "أين تقع حمامات العليل؟",
+      "options": ["جنوب الموصل في العراق", "في لبنان", "في سوريا", "في مصر"],
+      "correct": "جنوب الموصل في العراق"
+    },
+    {
+      "q": "ما هي الواحات؟",
+      "options": ["مناطق خضراء في الصحراء تعتمد على المياه الجوفية", "مناطق جبلية", "مناطق ساحلية", "مناطق صناعية"],
+      "correct": "مناطق خضراء في الصحراء تعتمد على المياه الجوفية"
+    },
+    {
+      "q": "ما هو دور السدود في العالم العربي؟",
+      "options": ["تنظيم المياه والري والطاقة", "للصيد فقط", "للسباحة فقط", "للنقل فقط"],
+      "correct": "تنظيم المياه والري والطاقة"
+    },
+    {
+      "q": "ما هي مشاكل الموارد المائية؟",
+      "options": ["التلوث والاستعمال غير الأمثل", "وفرة المياه", "نقاء المياه", "عدم الحاجة لها"],
+      "correct": "التلوث والاستعمال غير الأمثل"
+    },
+    {
+      "q": "كيف يمكن مواجهة الاستعمال غير الأمثل للمياه؟",
+      "options": ["نشر ثقافة ترشيد الاستهلاك", "زيادة الاستهلاك", "تلويث المياه", "إهدار المياه"],
+      "correct": "نشر ثقافة ترشيد الاستهلاك"
+    },
+    {
+      "q": "ما هي أهمية الموارد المائية في التركز السكاني؟",
+      "options": ["تجمع سكاني حول مصادر المياه", "تباعد السكان", "قلة السكان", "هجرة السكان"],
+      "correct": "تجمع سكاني حول مصادر المياه"
+    },
+    {
+      "q": "ما هي أهمية الموارد المائية في الزراعة؟",
+      "options": ["تنوع الإنتاج الزراعي", "قلة الزراعة", "عدم الزراعة", "تدهور الزراعة"],
+      "correct": "تنوع الإنتاج الزراعي"
+    },
+    {
+      "q": "ما هي أهمية الموارد المائية في الثروة الحيوانية؟",
+      "options": ["توفير المراعي والمياه للحيوانات", "قلة الثروة الحيوانية", "انقراض الحيوانات", "هجرة الحيوانات"],
+      "correct": "توفير المراعي والمياه للحيوانات"
+    },
+    {
+      "q": "ما هي أنواع الأنهار حسب الطول في العالم العربي؟",
+      "options": ["طويلة وقصيرة وداخلية", "كبيرة فقط", "صغيرة فقط", "داخلية فقط"],
+      "correct": "طويلة وقصيرة وداخلية"
+    },
+    {
+      "q": "ما هي مجموعة الأنهار الطويلة؟",
+      "options": ["دجلة والفرات والنيل", "الليطاني والعاصي فقط", "جوبا وشبيلي فقط", "بردى والأردن فقط"],
+      "correct": "دجلة والفرات والنيل"
+    },
+    {
+      "q": "ما هي مجموعة الأنهار القصيرة؟",
+      "options": ["أنهار بلاد الشام والمغرب العربي والصومال", "دجلة والفرات فقط", "النيل فقط", "الأنهار الداخلية فقط"],
+      "correct": "أنهار بلاد الشام والمغرب العربي والصومال"
+    },
+    {
+      "q": "ما هي مجموعة الأنهار الداخلية؟",
+      "options": ["الأردن وبردى", "دجلة والفرات", "النيل فقط", "جوبا وشبيلي"],
+      "correct": "الأردن وبردى"
+    },
+    {
+      "q": "ما هي أهمية نهر النيل؟",
+      "options": ["أطول نهر وأهمية زراعية وتاريخية", "نهر قصير", "قليل الأهمية", "نهر ملوث"],
+      "correct": "أطول نهر وأهمية زراعية وتاريخية"
+    },
+    {
+      "q": "ما هي أهمية نهرا دجلة والفرات؟",
+      "options": ["أهمية زراعية وتاريخية في وادي الرافدين", "نهران صغيران", "قليلا الأهمية", "نهران ملوثان"],
+      "correct": "أهمية زراعية وتاريخية في وادي الرافدين"
+    },
+    {
+      "q": "ما هي المشاريع على نهر النيل؟",
+      "options": ["سد أسوان والسد العالي", "سد الموصل فقط", "سد دوكان فقط", "سد الطبقة فقط"],
+      "correct": "سد أسوان والسد العالي"
+    },
+    {
+      "q": "ما هي المشاريع على نهر دجلة؟",
+      "options": ["سد الموصل ودوكان ودربندخان", "سد أسوان فقط", "سد النهضة فقط", "سد الطبقة فقط"],
+      "correct": "سد الموصل ودوكان ودربندخان"
+    },
+    {
+      "q": "ما هي المشاريع على نهر الفرات؟",
+      "options": ["سد حديثة والرمادي والفلوجة", "سد أسوان فقط", "سد النهضة فقط", "سد الطبقة فقط"],
+      "correct": "سد حديثة والرمادي والفلوجة"
+    },
+    {
+      "q": "ما هي أهمية البحيرات في العالم العربي؟",
+      "options": ["خزن المياه والري والسياحة", "للصيد فقط", "للسباحة فقط", "للنقل فقط"],
+      "correct": "خزن المياه والري والسياحة"
+    },
+    {
+      "q": "ما هي بحيرات العراق؟",
+      "options": ["الثرثار والحبانية ودوكان ودربندخان", "طبرية فقط", "ناصر فقط", "نو فقط"],
+      "correct": "الثرثار والحبانية ودوكان ودربندخان"
+    },
+    {
+      "q": "ما هي بحيرات مصر؟",
+      "options": ["ناصر والمنزلة", "الثرثار فقط", "الحبانية فقط", "طبرية فقط"],
+      "correct": "ناصر والمنزلة"
+    },
+    {
+      "q": "ما هي بحيرات بلاد الشام؟",
+      "options": ["طبرية والعمق وحمص والطبقة", "ناصر فقط", "المنزلة فقط", "الثرثار فقط"],
+      "correct": "طبرية والعمق وحمص والطبقة"
+    },
+    {
+      "q": "ما هي أهمية الينابيع والعيون؟",
+      "options": ["مصدر للمياه والاستشفاء", "غير مهمة", "ملوثة دائماً", "قليلة المياه"],
+      "correct": "مصدر للمياه والاستشفاء"
+    },
+    {
+      "q": "ما هو أثر التلوث على الموارد المائية؟",
+      "options": ["تدهور الصحة والبيئة", "تحسين المياه", "زيادة نقاء المياه", "عدم التأثير"],
+      "correct": "تدهور الصحة والبيئة"
+    },
+    {
+      "q": "كيف يمكن نشر ثقافة المحافظة على المياه؟",
+      "options": ["التوعية بأنها سر الحياة وحق للجميع", "إهدار المياه", "تلويث المياه", "عدم الاهتمام"],
+      "correct": "التوعية بأنها سر الحياة وحق للجميع"
+    },
+    {
+      "q": "ما هي أهمية التنوع الجغرافي في العالم العربي؟",
+      "options": ["مصدر للقوة والنهوض العربي", "سبب للضعف", "سبب للتخلف", "سبب للانقسام"],
+      "correct": "مصدر للقوة والنهوض العربي"
+    },
+    {
+      "q": "ما هي أهمية التعايش بين مكونات المجتمع العربي؟",
+      "options": ["وحدة وتماسك despite التنوع الطبيعي", "تفرقة و انقسام", "ضعف ووهن", "عدم استقرار"],
+      "correct": "وحدة وتماسك despite التنوع الطبيعي"
+    },
+    {
+      "q": "ما هو دور المواطن في المحافظة على الموارد الطبيعية؟",
+      "options": ["ترشيد الاستهلاك ومكافحة التلوث", "الإهدار والتلويث", "عدم الاهتمام", "التقصير"],
+      "correct": "ترشيد الاستهلاك ومكافحة التلوث"
+    },
+    {
+      "q": "ما هو دور الدولة في المحافظة على الموارد المائية؟",
+      "options": ["إنشاء السدود ومشاريع الري والتوعية", "الإهدار فقط", "التلويث فقط", "الإهمال فقط"],
+      "correct": "إنشاء السدود ومشاريع الري والتوعية"
+    },
+    {
+      "q": "ما هي الرؤية المستقبلية للموارد المائية في العالم العربي؟",
+      "options": ["ضرورة ترشيد الاستهلاك وتنمية المصادر", "الإهدار المستمر", "التلوث المتزايد", "نضوب المياه"],
+      "correct": "ضرورة ترشيد الاستهلاك وتنمية المصادر"
+    },
+    {
+      "q": "كيف يمكن تحقيق التنمية المستدامة للموارد المائية؟",
+      "options": ["التخطيط السليم وترشيد الاستهلاك", "الإهدار والعشوائية", "التلويث والإفساد", "الإهمال والتقصير"],
+      "correct": "التخطيط السليم وترشيد الاستهلاك"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الأول
+                // بداية أسئلة الفصل الثاني
+                {
+                    id: 2,
+                   "silver": [
+    {
+      "q": "ما هو الموطن الأول للعرب منذ الألف الخامس قبل الميلاد؟",
+      "options": ["شبه الجزيرة العربية", "بلاد الشام", "وادي النيل", "شمال أفريقيا"],
+      "correct": "شبه الجزيرة العربية"
+    },
+    {
+      "q": "إلى أي مجموعتين رئيسيتين ينتمي سكان العالم العربي؟",
+      "options": ["السامية والحامية", "الأوروبية والآسيوية", "الإفريقية والعربية", "المتوسطية والصحراوية"],
+      "correct": "السامية والحامية"
+    },
+    {
+      "q": "كم يبلغ عدد سكان العالم العربي حسب إحصاءات 2017؟",
+      "options": ["408 مليون نسمة", "500 مليون نسمة", "300 مليون نسمة", "250 مليون نسمة"],
+      "correct": "408 مليون نسمة"
+    },
+    {
+      "q": "أين يتركز 60% من سكان العالم العربي؟",
+      "options": ["شمال أفريقيا", "شبه الجزيرة العربية", "بلاد الشام", "وادي النيل"],
+      "correct": "شمال أفريقيا"
+    },
+    {
+      "q": "ما هي نسبة سكان إقليم شبه الجزيرة العربية من سكان العالم العربي؟",
+      "options": ["20%", "30%", "40%", "50%"],
+      "correct": "20%"
+    },
+    {
+      "q": "ما هي الكثافة السكانية العامة في العالم العربي؟",
+      "options": ["30 نسمة/كم²", "50 نسمة/كم²", "20 نسمة/كم²", "40 نسمة/كم²"],
+      "correct": "30 نسمة/كم²"
+    },
+    {
+      "q": "ما هو العامل الطبيعي الذي يؤثر بشكل مباشر على توزيع السكان؟",
+      "options": ["المناخ", "التضاريس", "التربة", "المياه"],
+      "correct": "المناخ"
+    },
+    {
+      "q": "ما هي أقدم الحرف التي مارسها الإنسان العربي؟",
+      "options": ["الزراعة", "الصناعة", "التجارة", "الرعي"],
+      "correct": "الزراعة"
+    },
+    {
+      "q": "ما هي نسبة العاملين في الزراعة من إجمالي العاملين في العالم العربي؟",
+      "options": ["أكثر من 40%", "30%", "20%", "50%"],
+      "correct": "أكثر من 40%"
+    },
+    {
+      "q": "ما هو الإقليم الزراعي الأكبر مساحة في العالم العربي؟",
+      "options": ["إقليم المغرب العربي", "إقليم الهلال الخصيب", "إقليم وادي النيل", "إقليم شبه الجزيرة العربية"],
+      "correct": "إقليم المغرب العربي"
+    },
+    {
+      "q": "ما هي نسبة مساحة الأراضي الزراعية في إقليم المغرب العربي؟",
+      "options": ["39.5%", "26.3%", "20.7%", "13.5%"],
+      "correct": "39.5%"
+    },
+    {
+      "q": "ما هي إحدى خصائص الزراعة في العالم العربي؟",
+      "options": ["انخفاض مساحة الأراضي الزراعية", "اتساع المساحات الزراعية", "وفرة المياه", "التقنيات الحديثة"],
+      "correct": "انخفاض مساحة الأراضي الزراعية"
+    },
+    {
+      "q": "ما هي المحاصيل الغذائية الرئيسية في العالم العربي؟",
+      "options": ["القمح والشعير", "القطن والتبغ", "الزيتون والعنب", "البن وقصب السكر"],
+      "correct": "القمح والشعير"
+    },
+    {
+      "q": "ما هي الدولة العربية الرائدة في تربية الأغنام والماعز؟",
+      "options": ["السودان", "المغرب", "العراق", "الجزائر"],
+      "correct": "السودان"
+    },
+    {
+      "q": "ما هي نسبة إنتاج العالم العربي من الفوسفات عالمياً؟",
+      "options": ["27%", "35%", "20%", "40%"],
+      "correct": "27%"
+    },
+    {
+      "q": "ما هي الدولة العربية الأولى في إنتاج الحديد؟",
+      "options": ["موريتانيا", "المغرب", "مصر", "الجزائر"],
+      "correct": "موريتانيا"
+    },
+    {
+      "q": "ما هي الصناعة التي تشمل استخراج الثروات المعدنية؟",
+      "options": ["الصناعات الاستخراجية", "الصناعات التحويلية", "الصناعات الغذائية", "الصناعات النسيجية"],
+      "correct": "الصناعات الاستخراجية"
+    },
+    {
+      "q": "ما هي الميزة الرئيسية للصناعة في العالم العربي؟",
+      "options": ["قلة استخدام التقنيات الحديثة", "اعتمادها على التقنيات المتطورة", "كبر حجم المؤسسات الصناعية", "التركيز على الصناعات الثقيلة"],
+      "correct": "قلة استخدام التقنيات الحديثة"
+    },
+    {
+      "q": "ما هي نسبة السيطرة للدول العربية السبعة على التجارة الخارجية؟",
+      "options": ["82%", "70%", "75%", "90%"],
+      "correct": "82%"
+    },
+    {
+      "q": "ما هي نسبة المنتجات الصناعية من إجمالي الواردات العربية؟",
+      "options": ["71%", "60%", "50%", "80%"],
+      "correct": "71%"
+    },
+    {
+      "q": "ما هو السبب الرئيسي لاهتمام العرب بعلم الجغرافيا؟",
+      "options": ["قلة الأمطار", "كثرة السكان", "اتساع المساحات", "تنوع التضاريس"],
+      "correct": "قلة الأمطار"
+    },
+    {
+      "q": "كم عدد منازل القمر التي حددها العرب؟",
+      "options": ["28 منزلاً", "30 منزلاً", "25 منزلاً", "32 منزلاً"],
+      "correct": "28 منزلاً"
+    },
+    {
+      "q": "من هو مؤلف كتاب معجم البلدان؟",
+      "options": ["ياقوت الحموي", "الإدريسي", "ابن بطوطة", "الرازي"],
+      "correct": "ياقوت الحموي"
+    },
+    {
+      "q": "ما هي أهم مصائد الأسماك في العالم العربي؟",
+      "options": ["سواحل المحيط الأطلسي", "سواحل البحر المتوسط", "سواحل البحر الأحمر", "سواحل الخليج العربي"],
+      "correct": "سواحل المحيط الأطلسي"
+    },
+    {
+      "q": "ما هي نسبة إنتاج مصائد المحيط الأطلسي من الإنتاج العربي؟",
+      "options": ["45.7%", "50%", "40%", "35%"],
+      "correct": "45.7%"
+    },
+    {
+      "q": "ما هو الحيوان الذي يربى في الصحراء ويشكل مصدراً للّحوم والحليب؟",
+      "options": ["الإبل", "الأغنام", "الماعز", "الأبقار"],
+      "correct": "الإبل"
+    },
+    {
+      "q": "ما هي الدولة العربية التي تحتل المركز الأول في إنتاج الغاز الطبيعي؟",
+      "options": ["قطر", "الجزائر", "السعودية", "العراق"],
+      "correct": "قطر"
+    },
+    {
+      "q": "ما هي الخامات اللافلزية الرئيسية في العالم العربي؟",
+      "options": ["النفط والفوسفات", "الحديد والنحاس", "الذهب والفضة", "المنغنيز والكروم"],
+      "correct": "النفط والفوسفات"
+    },
+    {
+      "q": "ما هي نسبة احتياطي النفط في العالم العربي؟",
+      "options": ["نصف احتياطي العالم", "ثلث احتياطي العالم", "ربع احتياطي العالم", "خمس احتياطي العالم"],
+      "correct": "نصف احتياطي العالم"
+    },
+    {
+      "q": "ما هي الصناعات التي تحول المواد الخام إلى مواد صناعية جديدة؟",
+      "options": ["الصناعات التحويلية", "الصناعات الاستخراجية", "الصناعات الغذائية", "الصناعات النسيجية"],
+      "correct": "الصناعات التحويلية"
+    },
+    {
+      "q": "ما هي العوامل البشرية المؤثرة في توزيع السكان؟",
+      "options": ["العوامل الاقتصادية وطرق النقل", "المناخ والتربة", "المياه والسطح", "الموقع البحري والموارد"],
+      "correct": "العوامل الاقتصادية وطرق النقل"
+    },
+    {
+      "q": "ما هي أهم الموانئ العربية؟",
+      "options": ["جدة والإسكندرية والبصرة", "دبي والدوحة والمنامة", "الدار البيضاء وطرابلس وتونس", "الرياض وبغداد ودمشق"],
+      "correct": "جدة والإسكندرية والبصرة"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي أبرز الهجرات العربية القديمة؟",
+      "options": ["الهجرة إلى بلاد الشام والرافدين", "الهجرة إلى أوروبا", "الهجرة إلى أمريكا", "الهجرة إلى آسيا"],
+      "correct": "الهجرة إلى بلاد الشام والرافدين"
+    },
+    {
+      "q": "من هم الكنعانيون؟",
+      "options": ["قبائل هاجرت إلى فلسطين", "قبائل هاجرت إلى مصر", "قبائل هاجرت إلى الحبشة", "قبائل هاجرت إلى العراق"],
+      "correct": "قبائل هاجرت إلى فلسطين"
+    },
+    {
+      "q": "ما هو السبب الرئيسي لزيادة السكان في العالم العربي؟",
+      "options": ["زيادة الولادات وقلة الوفيات", "الهجرة من الخارج", "تحسن المستوى المعيشي", "زيادة المساحات الزراعية"],
+      "correct": "زيادة الولادات وقلة الوفيات"
+    },
+    {
+      "q": "ما هي الأقاليم السكانية الأربعة في العالم العربي؟",
+      "options": ["شبه الجزيرة، الهلال الخصيب، شمال أفريقيا، وادي النيل", "المغرب، المشرق، الخليج، القرن الأفريقي", "الشرق الأوسط، شمال أفريقيا، شبه الجزيرة، وادي النيل", "المغرب العربي، الهلال الخصيب، شبه الجزيرة، وادي النيل والقرن الأفريقي"],
+      "correct": "شبه الجزيرة، الهلال الخصيب، شمال أفريقيا، وادي النيل والقرن الأفريقي"
+    },
+    {
+      "q": "ما هو إقليم الكثافة السكانية المرتفعة في العالم العربي؟",
+      "options": ["وادي نهر النيل ودلتاه في مصر", "السواحل البحرية", "الصحراء الكبرى", "شبه الجزيرة العربية"],
+      "correct": "وادي نهر النيل ودلتاه في مصر"
+    },
+    {
+      "q": "ما هي العوامل الطبيعية المؤثرة في توزيع السكان؟",
+      "options": ["الموقع البحري، السطح، المناخ، الموارد المائية، التربة", "السياسات الحكومية، النقل، السوق، العمالة", "الهجرة، الولادات، الوفيات", "التاريخ، الإدارة، الاقتصاد"],
+      "correct": "الموقع البحري، السطح، المناخ، الموارد المائية، التربة"
+    },
+    {
+      "q": "ما هي العوامل البشرية المؤثرة في توزيع السكان؟",
+      "options": ["العوامل الاقتصادية، طرق النقل، العوامل الديموغرافية، العوامل التاريخية والإدارية", "المناخ، التربة، المياه، السطح", "الموقع، الموارد، التضاريس", "الهجرة، الولادات، الوفيات"],
+      "correct": "العوامل الاقتصادية، طرق النقل، العوامل الديموغرافية، العوامل التاريخية والإدارية"
+    },
+    {
+      "q": "ما هي الحضارات القديمة التي قامت على الزراعة في العالم العربي؟",
+      "options": ["حضارة وادي الرافدين وحضارة وادي النيل", "حضارة اليونان وحضارة الرومان", "حضارة الصين وحضارة الهند", "حضارة الفرس وحضارة الترك"],
+      "correct": "حضارة وادي الرافدين وحضارة وادي النيل"
+    },
+    {
+      "q": "ما هي نسبة مساحة الأراضي الزراعية في إقليم الهلال الخصيب؟",
+      "options": ["26.3%", "39.5%", "20.7%", "13.5%"],
+      "correct": "26.3%"
+    },
+    {
+      "q": "ما هي أهم المحاصيل النقدية في العالم العربي؟",
+      "options": ["القطن، قصب السكر، التبغ، البن", "القمح، الشعير، الذرة، الرز", "الزيتون، العنب، الحمضيات، التمر", "الطماطة، البطاطا، الباذنجان"],
+      "correct": "القطن، قصب السكر، التبغ، البن"
+    },
+    {
+      "q": "ما هي الأشجار المثمرة في العالم العربي؟",
+      "options": ["الزيتون، العنب، الحمضيات، النخيل", "القطن، قصب السكر، البن، التبغ", "القمح، الشعير، الذرة، الرز", "الطماطة، البطاطا، الباذنجان"],
+      "correct": "الزيتون، العنب، الحمضيات، النخيل"
+    },
+    {
+      "q": "ما هي مميزات زراعة الأشجار المثمرة؟",
+      "options": ["تعدد أنواعها، تمثل محاصيل رئيسة في الدخل، مصدر غذائي مهم، مواد أولية للصناعة", "تحتاج إلى مساحات كبيرة، تحتاج إلى مياه كثيرة، تحتاج إلى تربة خصبة", "تزرع في المناطق الصحراوية، تتحمل الجفاف، قليلة الإنتاج", "تزرع مرة واحدة في السنة، تحتاج إلى عناية قليلة"],
+      "correct": "تعدد أنواعها، تمثل محاصيل رئيسة في الدخل، مصدر غذائي مهم، مواد أولية للصناعة"
+    },
+    {
+      "q": "ما هي مشاكل الثروة الحيوانية في العالم العربي؟",
+      "options": ["قلة الأمطار والجفاف، قلة الموارد المالية، نقص الخدمات البيطرية", "كثرة الأمراض، نقص العلف، قلة المراعي", "قلة العمالة، نقص التقنيات، ضعف التسويق", "التغيرات المناخية، التصحر، قلة المياه"],
+      "correct": "قلة الأمطار والجفاف، قلة الموارد المالية، نقص الخدمات البيطرية"
+    },
+    {
+      "q": "ما هي أهمية الثروة السمكية في العالم العربي؟",
+      "options": ["مصدر غذائي، مصدر للدخل القومي", "مصدر للطاقة، مصدر للصناعة", "مصدر للعلف، مصدر للأسمدة", "مصدر للتصدير، مصدر للسياحة"],
+      "correct": "مصدر غذائي، مصدر للدخل القومي"
+    },
+    {
+      "q": "ما هي خصائص النفط العربي؟",
+      "options": ["ضخامة الإنتاج، موقع قريب من مراكز الاستهلاك، انخفاض تكاليف الإنتاج", "قلة الإنتاج، بعد عن مراكز الاستهلاك، ارتفاع تكاليف الإنتاج", "تنوع الخامات، جودة عالية، أسعار مرتفعة", "اعتماد على التقنيات المتطورة، استهلاك محلي كبير"],
+      "correct": "ضخامة الإنتاج، موقع قريب من مراكز الاستهلاك، انخفاض تكاليف الإنتاج"
+    },
+    {
+      "q": "ما هي الدول العربية المنتجة للفوسفات؟",
+      "options": ["المغرب، تونس، الجزائر، مصر، الأردن، العراق", "السعودية، الكويت، الإمارات، قطر", "السودان، الصومال، جيبوتي، جزر القمر", "لبنان، سوريا، فلسطين، اليمن"],
+      "correct": "المغرب، تونس، الجزائر، مصر، الأردن، العراق"
+    },
+    {
+      "q": "ما هي العوامل اللازمة لقيام الصناعة؟",
+      "options": ["المواد الخام، الأيدي العاملة، الطاقة، رأس المال، النقل، السوق", "المناخ، التربة، المياه، الموقع", "السياسات الحكومية، الاستثمارات، الصادرات", "التاريخ، الثقافة، العادات"],
+      "correct": "المواد الخام، الأيدي العاملة، الطاقة، رأس المال، النقل، السوق"
+    },
+    {
+      "q": "ما هي أهمية الصناعة في العالم العربي؟",
+      "options": ["مصدر للدخل القومي، توفير فرص عمل، توفير الاحتياجات، تحقيق الرفاهية، تطوير القطاعات الأخرى", "زيادة الصادرات، تقليل الواردات، تحقيق الاكتفاء الذاتي", "تحسين البنية التحتية، تطوير التقنيات، زيادة الإنتاجية", "جذب الاستثمارات، تنمية المناطق النائية"],
+      "correct": "مصدر للدخل القومي، توفير فرص عمل، توفير الاحتياجات، تحقيق الرفاهية، تطوير القطاعات الأخرى"
+    },
+    {
+      "q": "ما هي أنواع الصناعات التحويلية في العالم العربي؟",
+      "options": ["الصناعات المعدنية، الصناعات الكيميائية، الصناعات الغذائية، صناعة النسيج", "الصناعات الاستخراجية، الصناعات التقليدية، الصناعات الحديثة", "الصناعات الثقيلة، الصناعات الخفيفة، الصناعات المتوسطة", "الصناعات المحلية، الصناعات الإقليمية، الصناعات العالمية"],
+      "correct": "الصناعات المعدنية، الصناعات الكيميائية، الصناعات الغذائية، صناعة النسيج"
+    },
+    {
+      "q": "ما هي خصائص التجارة الخارجية للدول العربية؟",
+      "options": ["غالباً من مواد خام غير مصنعة، تمثل المواد المصنعة أكبر نسبة من الواردات، عجز في الميزان التجاري، تنوع الأسواق، تشابه الصادرات", "اعتماد على الصادرات المصنعة، فائض في الميزان التجاري، تركيز على أسواق محددة", "تنوع الصادرات، توازن في الميزان التجاري، اعتماد على الأسواق المحلية", "تركيز على الواردات الغذائية، عجز في الميزان التجاري، اعتماد على الأسواق الآسيوية"],
+      "correct": "غالباً من مواد خام غير مصنعة، تمثل المواد المصنعة أكبر نسبة من الواردات، عجز في الميزان التجاري، تنوع الأسواق، تشابه الصادرات"
+    },
+    {
+      "q": "ما هي أسباب اهتمام العرب بعلم الجغرافيا؟",
+      "options": ["قلة الأمطار، كثرة الأسفار، اتساع المساحة", "كثرة السكان، تنوع التضاريس، وفرة الموارد", "الموقع الاستراتيجي، التنوع المناخي", "التاريخ العريق، الثقافة الغنية"],
+      "correct": "قلة الأمطار، كثرة الأسفار، اتساع المساحة"
+    },
+    {
+      "q": "ما هي مميزات الفكر الجغرافي العربي؟",
+      "options": ["سعة الأفق، الاهتمام بالأنواء، التوزيع الجغرافي، معرفة مصادر المياه، الاهتمام بالجغرافيا الفلكية، رسم الخرائط، ترجمة الكتب، الرحلات الجغرافية", "التركيز على الجغرافيا البشرية، الاهتمام بالاقتصاد، دراسة السكان", "الاهتمام بالبيئة، دراسة المناخ، تحليل التضاريس", "التركيز على الجغرافيا السياسية، دراسة الحدود، تحليل الصراعات"],
+      "correct": "سعة الأفق، الاهتمام بالأنواء، التوزيع الجغرافي، معرفة مصادر المياه، الاهتمام بالجغرافيا الفلكية، رسم الخرائط، ترجمة الكتب، الرحلات الجغرافية"
+    },
+    {
+      "q": "من هو أول من أدخل دراسة الجغرافيا الإقليمية إلى الفكر الجغرافي العربي؟",
+      "options": ["الرازي", "الإدريسي", "ياقوت الحموي", "ابن بطوطة"],
+      "correct": "الرازي"
+    },
+    {
+      "q": "ما هو كتاب الإدريسي الشهير؟",
+      "options": ["خريطة العالم المأمونية", "معجم البلدان", "تقويم البلدان", "صورة الأرض"],
+      "correct": "خريطة العالم المأمونية"
+    },
+    {
+      "q": "من هو مؤلف كتاب تقويم البلدان؟",
+      "options": ["أبو الفداء", "ياقوت الحموي", "الإدريسي", "الرازي"],
+      "correct": "أبو الفداء"
+    },
+    {
+      "q": "ما هي نسبة إنتاج العالم العربي من النفط عالمياً؟",
+      "options": ["38%", "50%", "25%", "60%"],
+      "correct": "38%"
+    },
+    {
+      "q": "ما هي الدول العربية المطلة على المحيط الأطلسي؟",
+      "options": ["دول المغرب العربي", "دول الخليج العربي", "دول القرن الأفريقي", "دول الهلال الخصيب"],
+      "correct": "دول المغرب العربي"
+    },
+    {
+      "q": "ما هي أهم الصناعات الغذائية في العالم العربي؟",
+      "options": ["السكر، الزيوت، الأغذية المحفوظة، الألبان", "الحديد، الصلب، الآلات", "الأسمنت، الزجاج، الصابون", "الغزل، النسيج، الملابس"],
+      "correct": "السكر، الزيوت، الأغذية المحفوظة، الألبان"
+    },
+    {
+      "q": "ما هي العوامل التي ساعدت على تطور التجارة عند العرب؟",
+      "options": ["الظروف الطبيعية، الموقع الجغرافي", "كثرة السكان، وفرة الموارد", "التطور التقني، التوسع العمراني", "الاستقرار السياسي، الأمن"],
+      "correct": "الظروف الطبيعية، الموقع الجغرافي"
+    },
+    {
+      "q": "ما هي طرق التجارة القديمة عند العرب؟",
+      "options": ["طريق الهلال الخصيب، طريق شبه الجزيرة، طريق مصر", "طريق الحرير، طريق البخور، طريق التوابل", "طريق البحر المتوسط، طريق المحيط الهندي", "طريق أفريقيا، طريق آسيا"],
+      "correct": "طريق الهلال الخصيب، طريق شبه الجزيرة، طريق مصر"
+    },
+    {
+      "q": "ما هي المجاميع الثلاث للصادرات العربية؟",
+      "options": ["المنتجات الزراعية، الوقود والتعدين، المنتجات المصنعة", "المنتجات الحيوانية، المنتجات السمكية، المنتجات المعدنية", "المنتجات الغذائية، المنتجات النسيجية، المنتجات الكيميائية", "المنتجات الاستهلاكية، المنتجات الإنتاجية، المنتجات الوسيطة"],
+      "correct": "المنتجات الزراعية، الوقود والتعدين، المنتجات المصنعة"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي أبرز الهجرات العربية إلى فلسطين ومن هم؟",
+      "options": ["هجرة الكنعانيين", "هجرة الآراميين", "هجرة الكلدانيين", "هجرة الحبش"],
+      "correct": "هجرة الكنعانيين"
+    },
+    {
+      "q": "ما هو السبب الذي ساعد على هجرة الكنعانيين إلى فلسطين؟",
+      "options": ["المناخ المعتدل ووفرة المياه", "التربة الخصبة", "الموقع الاستراتيجي", "الموارد المعدنية"],
+      "correct": "المناخ المعتدل ووفرة المياه"
+    },
+    {
+      "q": "ما هي نسبة سكان إقليم وادي النيل والقرن الأفريقي من سكان العالم العربي؟",
+      "options": ["36%", "24%", "20%", "40%"],
+      "correct": "36%"
+    },
+    {
+      "q": "ما هي العوامل الديموغرافية المؤثرة في توزيع السكان؟",
+      "options": ["الولادات، الوفيات، الهجرة", "المناخ، التربة، المياه", "الاقتصاد، النقل، السياسات", "التاريخ، الثقافة، الإدارة"],
+      "correct": "الولادات، الوفيات، الهجرة"
+    },
+    {
+      "q": "ما هو العامل التاريخي المؤثر في توزيع السكان؟",
+      "options": ["نشأة وتطور المدن التاريخية", "الهجرات القديمة", "الحضارات القديمة", "الطرق التجارية"],
+      "correct": "نشأة وتطور المدن التاريخية"
+    },
+    {
+      "q": "ما هي المقومات الطبيعية للزراعة؟",
+      "options": ["المناخ، التربة، السطح، الموارد المائية", "الأيدي العاملة، رأس المال، النقل، السوق", "السياسات الحكومية، التقنيات، التسويق", "البذور، الأسمدة، المبيدات"],
+      "correct": "المناخ، التربة، السطح، الموارد المائية"
+    },
+    {
+      "q": "ما هي المقومات البشرية للزراعة؟",
+      "options": ["السياسات الحكومية، الأيدي العاملة، السوق، النقل", "المناخ، التربة، المياه، السطح", "البذور، الأسمدة، التقنيات", "الاستثمارات، الصادرات، الواردات"],
+      "correct": "السياسات الحكومية، الأيدي العاملة، السوق، النقل"
+    },
+    {
+      "q": "ما هي أهم المحاصيل الحقلية في العالم العربي؟",
+      "options": ["الطماطة، البطاطا، الباذنجان", "القمح، الشعير، الذرة", "القطن، قصب السكر، البن", "الزيتون، العنب، الحمضيات"],
+      "correct": "الطماطة، البطاطا، الباذنجان"
+    },
+    {
+      "q": "لماذا تزرع محاصيل الخضر بالقرب من المدن؟",
+      "options": ["لزيادة الطلب عليها كغذاء يومي", "لتوفر الأيدي العاملة", "لخصوبة التربة", "لتوفر المياه"],
+      "correct": "لزيادة الطلب عليها كغذاء يومي"
+    },
+    {
+      "q": "ما هي نسبة الثروة الحيوانية في القسم الأفريقي من العالم العربي؟",
+      "options": ["75%", "50%", "60%", "80%"],
+      "correct": "75%"
+    },
+    {
+      "q": "ما هي نسبة إنتاج الصومال من الإبل في العالم العربي؟",
+      "options": ["52%", "40%", "60%", "70%"],
+      "correct": "52%"
+    },
+    {
+      "q": "ما هي أهمية الإبل من الناحية الاقتصادية؟",
+      "options": ["مصدر للّحوم، الحليب، الوبر، الجلود", "مصدر للتنقل، النقل، السباق", "مصدر للسياحة، الترفيه", "مصدر للتصدير، الاستيراد"],
+      "correct": "مصدر للّحوم، الحليب، الوبر، الجلود"
+    },
+    {
+      "q": "ما هي مشاكل الثروة الحيوانية المتعلقة بالعوامل البشرية؟",
+      "options": ["قلة الموارد المالية، نقص الخدمات البيطرية", "قلة الأمطار، الجفاف", "قلة المراعي، نقص العلف", "كثرة الأمراض، الوباء"],
+      "correct": "قلة الموارد المالية، نقص الخدمات البيطرية"
+    },
+    {
+      "q": "ما هي أحدث اتجاهات تربية الأسماك في العالم العربي؟",
+      "options": ["التربية في أحواض الأنهار", "التربية في البحيرات", "التربية في السدود", "التربية في المزارع"],
+      "correct": "التربية في أحواض الأنهار"
+    },
+    {
+      "q": "ما هي الخامات الفلزية في العالم العربي؟",
+      "options": ["الحديد، النحاس، المنغنيز", "النفط، الفوسفات، الكبريت", "الغاز، الذهب، الفضة", "الزنك، الرصاص، الكروم"],
+      "correct": "الحديد، النحاس، المنغنيز"
+    },
+    {
+      "q": "ما هي الدولة العربية الأولى في إنتاج النحاس؟",
+      "options": ["المغرب", "تونس", "موريتانيا", "الجزائر"],
+      "correct": "المغرب"
+    },
+    {
+      "q": "ما هي الصناعات التي تدخل فيها الخامات الفلزية؟",
+      "options": ["صناعة الحديد والصلب، الآلات، السيارات", "صناعة الأسمدة، الأسمنت، الزجاج", "صناعة السكر، الزيوت، الأغذية", "صناعة الغزل، النسيج، الملابس"],
+      "correct": "صناعة الحديد والصلب، الآلات، السيارات"
+    },
+    {
+      "q": "ما هو تاريخ الصناعة في العالم العربي؟",
+      "options": ["اشتهرت المدن التاريخية بصناعات مختلفة", "بدأت مع الاكتشافات الحديثة", "اعتمدت على الاستيراد", "تركزت في المناطق الساحلية"],
+      "correct": "اشتهرت المدن التاريخية بصناعات مختلفة"
+    },
+    {
+      "q": "ما هي الصناعات التي اشتهرت بها مكة المكرمة؟",
+      "options": ["صناعة الأسلحة، الفخار، الأسرة", "صناعة النسيج، الجلود، المعادن", "صناعة الغذاء، المشروبات", "صناعة البناء، التشييد"],
+      "correct": "صناعة الأسلحة، الفخار، الأسرة"
+    },
+    {
+      "q": "ما هي العوامل التي تساعد على نجاح الصناعة؟",
+      "options": ["توفر المواد الخام، الأيدي العاملة، الطاقة، رأس المال، النقل، السوق", "توفر المناخ المناسب، التربة الخصبة، المياه", "توفر السياسات الداعمة، الاستثمارات", "توفر البنية التحتية، التقنيات"],
+      "correct": "توفر المواد الخام، الأيدي العاملة، الطاقة، رأس المال، النقل، السوق"
+    },
+    {
+      "q": "ما هي أنواع الصناعات الكيميائية؟",
+      "options": ["صناعة الأسمدة، الأسمنت، الزجاج، الصابون", "صناعة الحديد، الصلب، الآلات", "صناعة السكر، الزيوت، الأغذية", "صناعة الغزل، النسيج، الملابس"],
+      "correct": "صناعة الأسمدة، الأسمنت، الزجاج، الصابون"
+    },
+    {
+      "q": "ما هي خصائص الصناعة في العالم العربي؟",
+      "options": ["صناعات استهلاكية، صغر حجم المؤسسات، تشابه الصناعات، تركيز في المدن", "صناعات إنتاجية، كبر حجم المؤسسات، تنوع الصناعات، انتشار في الريف", "اعتماد على التقنيات المتطورة، إنتاجية عالية، منافسة عالمية", "تركيز على الصناعات الثقيلة، استهلاك كبير للطاقة"],
+      "correct": "صناعات استهلاكية، صغر حجم المؤسسات، تشابه الصناعات، تركيز في المدن"
+    },
+    {
+      "q": "ما هي العوامل التي ساعدت على نشوء المراكز التجارية عند العرب؟",
+      "options": ["الآبار، الطرق التجارية، محطات القوافل", "الموانئ، الأسواق، البضائع", "الكثافة السكانية، الموارد الطبيعية", "الاستقرار السياسي، الأمن"],
+      "correct": "الآبار، الطرق التجارية، محطات القوافل"
+    },
+    {
+      "q": "ما هي الرحلات التجارية التي كانت تقوم بها قريش؟",
+      "options": ["رحلة الشتاء إلى اليمن، رحلة الصيف إلى الشام", "رحلة الربيع إلى العراق، رحلة الخريف إلى مصر", "رحلة إلى فارس، رحلة إلى الروم", "رحلة إلى أفريقيا، رحلة إلى آسيا"],
+      "correct": "رحلة الشتاء إلى اليمن، رحلة الصيف إلى الشام"
+    },
+    {
+      "q": "ما هي نسبة الوقود والتعدين من الصادرات العربية؟",
+      "options": ["57%", "40%", "50%", "60%"],
+      "correct": "57%"
+    },
+    {
+      "q": "ما هي الدول العربية المصدرة للمنتجات الصناعية؟",
+      "options": ["الإمارات، السعودية، المغرب", "مصر، سوريا، لبنان", "العراق، الجزائر، تونس", "قطر، الكويت، عمان"],
+      "correct": "الإمارات، السعودية، المغرب"
+    },
+    {
+      "q": "ما هو العجز في الميزان التجاري؟",
+      "options": ["ارتفاع قيمة الواردات عن الصادرات", "ارتفاع قيمة الصادرات عن الواردات", "توازن بين الصادرات والواردات", "اعتماد على صادرات واحدة"],
+      "correct": "ارتفاع قيمة الواردات عن الصادرات"
+    },
+    {
+     "q": "كيف يمكن تحقيق التنمية المستدامة للموارد المائية؟",
+      "options": ["التخطيط السليم وترشيد الاستهلاك", "الإهدار والعشوائية", "التلويث والإفساد", "الإهمال والتقصير"],
+      "correct": "التخطيط السليم وترشيد الاستهلاك"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الثاني
+                // بداية أسئلة الفصل الثالث
+                {
+  "id": 3,
+  "silver": [
+    {
+      "q": "أين تقع شبه الجزيرة العربية؟",
+      "options": ["جنوب غرب آسيا", "شمال أفريقيا", "جنوب أوروبا", "شرق آسيا"],
+      "correct": "جنوب غرب آسيا"
+    },
+    {
+      "q": "ما هو مناخ شبه الجزيرة العربية؟",
+      "options": ["صحراوي حار", "معتدل", "استوائي", "بارد"],
+      "correct": "صحراوي حار"
+    },
+    {
+      "q": "متى تسقط معظم الأمطار في شبه الجزيرة العربية؟",
+      "options": ["الخريف والشتاء والربيع", "الصيف فقط", "الشتاء فقط", "الربيع فقط"],
+      "correct": "الخريف والشتاء والربيع"
+    },
+    {
+      "q": "ما هي الرابطة الأساسية التي تجمع أفراد القبيلة؟",
+      "options": ["رابطة الدم والعصبية", "رابطة المصالح", "رابطة الجوار", "رابطة الدين"],
+      "correct": "رابطة الدم والعصبية"
+    },
+    {
+      "q": "من كان يتمتع بالسيادة المطلقة في الأسرة العربية قبل الإسلام؟",
+      "options": ["الرجل", "المرأة", "الأبناء", "الشيخ"],
+      "correct": "الرجل"
+    },
+    {
+      "q": "ما هي الوحدة الاجتماعية الأساسية في المجتمع العربي قبل الإسلام؟",
+      "options": ["القبيلة", "الأسرة", "الفرد", "الدولة"],
+      "correct": "القبيلة"
+    },
+    {
+      "q": "ما هو اسم السوق التجاري الكبير الذي أقيم شرق الطائف؟",
+      "options": ["سوق عكاظ", "سوق مجنة", "سوق ذي المجاز", "سوق المدينة"],
+      "correct": "سوق عكاظ"
+    },
+    {
+      "q": "كم عدد أقسام شبه الجزيرة العربية الكبرى؟",
+      "options": ["خمسة", "ثلاثة", "أربعة", "ستة"],
+      "correct": "خمسة"
+    },
+    {
+      "q": "ما هي أهم حرفة للقبائل المرتحلة في شبه الجزيرة العربية؟",
+      "options": ["الرعي", "الزراعة", "التجارة", "الصناعة"],
+      "correct": "الرعي"
+    },
+    {
+      "q": "ما هو اسم الهضبة الوسطى في شبه الجزيرة العربية؟",
+      "options": ["نجد", "الحجاز", "تهامة", "العروض"],
+      "correct": "نجد"
+    },
+    {
+      "q": "ما الذي يميز المناطق التي تتوفر فيها المياه الجوفية في شبه الجزيرة العربية؟",
+      "options": ["الزراعة والاستقرار", "التنقل الدائم", "قلة السكان", "المناخ البارد"],
+      "correct": "الزراعة والاستقرار"
+    },
+    {
+      "q": "ما هو سبب تسمية الحجاز بهذا الاسم؟",
+      "options": ["لأنه يحجز بين نجد وتهامة", "لوجود الجبال", "لشدة حرّه", "لانخفاض أرضه"],
+      "correct": "لأنه يحجز بين نجد وتهامة"
+    },
+    {
+      "q": "ما هي الصفة الأساسية للفرد في المجتمع القبلي؟",
+      "options": ["الاعتزاز بالنفس والانتماء للقبيلة", "الانعزال", "الضعف", "الاستقلالية التامة"],
+      "correct": "الاعتزاز بالنفس والانتماء للقبيلة"
+    },
+    {
+      "q": "من أين كانت تأتي قوافل التجارة المكية بالحرير؟",
+      "options": ["الصين", "الهند", "أفريقيا", "الشام"],
+      "correct": "الصين"
+    },
+    {
+      "q": "ما هي السلع التي كان يتاجر بها العرب مع الهند؟",
+      "options": ["خشب الصندل والتوابل", "الحرير", "العطور", "القمح"],
+      "correct": "خشب الصندل والتوابل"
+    },
+    {
+      "q": "ما هو الكتاب المقدس لليهود؟",
+      "options": ["التوراة", "الإنجيل", "القرآن", "الكنزربا"],
+      "correct": "التوراة"
+    },
+    {
+      "q": "من هو نبي الديانة المسيحية؟",
+      "options": ["عيسى بن مريم", "موسى بن عمران", "إبراهيم الخليل", "محمد صلى الله عليه وسلم"],
+      "correct": "عيسى بن مريم"
+    },
+    {
+      "q": "ما هي أهم شعائر الديانة الصابئية؟",
+      "options": ["التعميد في المياه الجارية", "الصيام", "الحج", "الصلوات اليومية"],
+      "correct": "التعميد في المياه الجارية"
+    },
+    {
+      "q": "ما هي أبرز الأصنام التي عبدها العرب قبل الإسلام؟",
+      "options": ["هبل واللات والعزى ومناة", "يسوع وبودا", "أفروديت وزوس", "رع وأنوبيس"],
+      "correct": "هبل واللات والعزى ومناة"
+    },
+    {
+      "q": "ما هو الغرض الرئيسي من الشعر في العصر الجاهلي؟",
+      "options": ["تسجيل الأحداث والمآثر", "الترفيه فقط", "النقد السياسي", "الدعوة الدينية"],
+      "correct": "تسجيل الأحداث والمآثر"
+    },
+    {
+      "q": "ما هي المعلقات الشعرية؟",
+      "options": ["قصائد طويلة جمعت عدة أغراض شعرية", "أناشيد دينية", "قصص قصيرة", "خطب سياسية"],
+      "correct": "قصائد طويلة جمعت عدة أغراض شعرية"
+    },
+    {
+      "q": "ما هي الفنون النثرية التي اشتهر بها العرب؟",
+      "options": ["الخطابة والقصص والحكم", "المسرح والرواية", "الرسم والنحت", "الغناء والرقص"],
+      "correct": "الخطابة والقصص والحكم"
+    },
+    {
+      "q": "ما هو العلم الذي استخدمه العرب للاستدلال بالطرق ليلاً؟",
+      "options": ["الفلك", "الطب", "الهندسة", "الأنواء"],
+      "correct": "الفلك"
+    },
+    {
+      "q": "كيف كان التداوي من الأمراض عند العرب؟",
+      "options": ["باستخدام الأعشاب الطبيعية", "بالعمليات الجراحية", "بالسحر", "بالأدوية الكيميائية"],
+      "correct": "باستخدام الأعشاب الطبيعية"
+    },
+    {
+      "q": "ما هي أهم المعالم المعمارية في اليمن؟",
+      "options": ["قصر غمدان وقصر شمر بريدان", "الأهرامات", "الكولوسيوم", "سور الصين"],
+      "correct": "قصر غمدان وقصر شمر بريدان"
+    },
+    {
+      "q": "ما هو سبب تسمية تهامة بهذا الاسم؟",
+      "options": ["لشدة حرها وركود ريحها", "لوجود الجبال", "لانخفاض أرضها", "لكثرة الأمطار"],
+      "correct": "لشدة حرها وركود ريحها"
+    },
+    {
+      "q": "ما هو سبب تسمية اليمن بهذا الاسم؟",
+      "options": ["لأنها بلاد يمن وخير وبركة", "لوجود الجبال", "لاتجاهها جنوباً", "لكثرة الأمطار"],
+      "correct": "لأنها بلاد يمن وخير وبركة"
+    },
+    {
+      "q": "ما هو دور المرأة في الحروب قبل الإسلام؟",
+      "options": ["تضميد الجرحى ورعايتهم", "القتال المباشر", "القيادة", "صناعة الأسلحة"],
+      "correct": "تضميد الجرحى ورعايتهم"
+    },
+    {
+      "q": "من هي المرأة التي اشتهرت بالتجارة قبل الإسلام؟",
+      "options": ["خديجة بنت خويلد", "زنوبيا", "بلقيس", "الجليلة بنت مرة"],
+      "correct": "خديجة بنت خويلد"
+    },
+    {
+      "q": "ما هي الظاهرة السيئة التي انتشرت ضد المرأة في بعض القبائل؟",
+      "options": ["الوأد", "الطلاق", "الحرمان من التعليم", "الحرمان من العمل"],
+      "correct": "الوأد"
+    },
+    {
+      "q": "ما هي رابطة العصبية في القبيلة؟",
+      "options": ["التضامن والانتماء القبلي", "العداوة بين القبائل", "التفكك الأسري", "التبعية الاقتصادية"],
+      "correct": "التضامن والانتماء القبلي"
+    },
+    {
+      "q": "ما هو دور الحلفاء في القبيلة؟",
+      "options": ["اللجوء تحت حماية القبيلة", "القيادة", "التملك", "العبودية"],
+      "correct": "اللجوء تحت حماية القبيلة"
+    },
+    {
+      "q": "ما هو وضع العبيد في القبيلة؟",
+      "options": ["يقومون بالأعمال اليدوية والخدمة", "يقودون الحروب", "يتولون المناصب القيادية", "يملكون الأراضي"],
+      "correct": "يقومون بالأعمال اليدوية والخدمة"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي الممالك العربية التي كانت موجودة قبل الإسلام؟",
+      "options": ["مملكة المناذرة والغساسنة وممالك اليمن", "مملكة الفراعنة", "الإمبراطورية الرومانية", "الإمبراطورية الفارسية"],
+      "correct": "مملكة المناذرة والغساسنة وممالك اليمن"
+    },
+    {
+      "q": "ما هي الصفات المطلوبة في شيخ القبيلة؟",
+      "options": ["الشجاعة والحكمة والصبر والكرم", "الثروة فقط", "القوة البدنية فقط", "النسب فقط"],
+      "correct": "الشجاعة والحكمة والصبر والكرم"
+    },
+    {
+      "q": "ما هي حدود منطقة نفوذ القبيلة؟",
+      "options": ["المناطق التي تقع تحت سيطرتها أثناء الحروب", "حدود ثابتة واضحة", "كل شبه الجزيرة العربية", "لا تملك حدوداً"],
+      "correct": "المناطق التي تقع تحت سيطرتها أثناء الحروب"
+    },
+    {
+      "q": "ما هو اسم المنطقة الثابتة التي لا يجوز لغير القبيلة اختراقها؟",
+      "options": ["الحمى", "الدار", "الواحة", "السوق"],
+      "correct": "الحمى"
+    },
+    {
+      "q": "ما هي العوامل التي ساعدت على الزراعة في شبه الجزيرة العربية؟",
+      "options": ["المياه الجوفية والواحات", "الأمطار الغزيرة", "الأنهار الكبيرة", "المناخ المعتدل"],
+      "correct": "المياه الجوفية والواحات"
+    },
+    {
+      "q": "ما هي المناطق التي اشتهرت بالزراعة في شبه الجزيرة العربية؟",
+      "options": ["اليمن والبحرين وعمان ومدن الحجاز", "الربع الخالي", "شرق الجزيرة", "شمال الجزيرة فقط"],
+      "correct": "اليمن والبحرين وعمان ومدن الحجاز"
+    },
+    {
+      "q": "ما هي تسمية المناطق الجافة التي تكثر فيها الحجارة السوداء؟",
+      "options": ["الحرات", "الواحات", "النجود", "الغيول"],
+      "correct": "الحرات"
+    },
+    {
+      "q": "ما هو عدد الرحلات التجارية الأساسية لأهل مكة؟",
+      "options": ["رحلتان (الشتاء والصيف)", "رحلة واحدة", "ثلاث رحلات", "أربع رحلات"],
+      "correct": "رحلتان (الشتاء والصيف)"
+    },
+    {
+      "q": "ما هو دور تجار مكة في التجارة الدولية؟",
+      "options": ["وسطاء في التبادل التجاري", "منتجين للبضائع", "مستهلكين فقط", "منافسين للتجار الآخرين"],
+      "correct": "وسطاء في التبادل التجاري"
+    },
+    {
+      "q": "ما هي السلع التي كان يتاجر بها العرب مع أفريقيا؟",
+      "options": ["العطور والذهب والعاج", "الحرير", "التوابل", "القمح"],
+      "correct": "العطور والذهب والعاج"
+    },
+    {
+      "q": "ما هي السلع المحلية التي كانت تتاجر بها القبائل العربية؟",
+      "options": ["الزبيب والمعادن واللبان", "الحرير", "العطور", "الأسلحة"],
+      "correct": "الزبيب والمعادن واللبان"
+    },
+    {
+      "q": "ما هي السلع التي كانت تجلبها القوافل من الشام؟",
+      "options": ["زيت الزيتون والقمح", "الحرير", "التوابل", "العاج"],
+      "correct": "زيت الزيتون والقمح"
+    },
+    {
+      "q": "ما هو موعد إقامة سوق مجنة؟",
+      "options": ["العشر الأواخر من ذي القعدة", "شهر رمضان", "شهر محرم", "شهر شوال"],
+      "correct": "العشر الأواخر من ذي القعدة"
+    },
+    {
+      "q": "كيف كان العرب يأتون إلى سوق مجنة؟",
+      "options": ["محرمين للحج", "بملابس عادية", "بأسلحة", "بهدايا"],
+      "correct": "محرمين للحج"
+    },
+    {
+      "q": "ما هو موعد إقامة سوق ذي المجاز؟",
+      "options": ["من رؤية هلال ذي الحجة حتى اليوم الثامن", "شهر رمضان", "شهر رجب", "شهر صفر"],
+      "correct": "من رؤية هلال ذي الحجة حتى اليوم الثامن"
+    },
+    {
+      "q": "لماذا سمي سوق ذي المجاز بهذا الاسم؟",
+      "options": ["لأن إجازة الحاج كانت منه", "لوجود جبل المجاز", "لكثرة التجارة", "لأنه سوق كبير"],
+      "correct": "لأن إجازة الحاج كانت منه"
+    },
+    {
+      "q": "ما هي أهمية سوق ذي المجاز الثقافية؟",
+      "options": ["كان محفلاً للشعراء وخاصة شعراء هذيل", "لتعلم القراءة والكتابة", "للدعوة الدينية", "للعروض المسرحية"],
+      "correct": "كان محفلاً للشعراء وخاصة شعراء هذيل"
+    },
+    {
+      "q": "ما هي الديانات السماوية التي انتشرت في شبه الجزيرة العربية؟",
+      "options": ["الحنفية واليهودية والمسيحية والصابئة", "الزرادشتية", "البوذية", "الهندوسية"],
+      "correct": "الحنفية واليهودية والمسيحية والصابئة"
+    },
+    {
+      "q": "ما هو معنى الحنيفية في اللغة؟",
+      "options": ["الاستقامة", "العبادة", "التجارة", "الرحالة"],
+      "correct": "الاستقامة"
+    },
+    {
+      "q": "ما هي صفات الأحناف؟",
+      "options": ["يرفضون عبادة الأصنام ويتبعون ملة إبراهيم", "يعبدون الأصنام", "يهاجرون باستمرار", "يتخصصون في التجارة"],
+      "correct": "يرفضون عبادة الأصنام ويتبعون ملة إبراهيم"
+    },
+    {
+      "q": "من هو النبي المرتبط بالديانة اليهودية؟",
+      "options": ["موسى بن عمران", "عيسى بن مريم", "إبراهيم الخليل", "محمد صلى الله عليه وسلم"],
+      "correct": "موسى بن عمران"
+    },
+    {
+      "q": "ما هي الصفات التي ميزت اليهود عن غيرهم؟",
+      "options": ["الميل للانغلاق والعزلة", "الانفتاح والتجارة", "الترحال الدائم", "الزراعة"],
+      "correct": "الميل للانغلاق والعزلة"
+    },
+    {
+      "q": "أين نشأت الديانة المسيحية؟",
+      "options": ["فلسطين", "مصر", "اليمن", "الحجاز"],
+      "correct": "فلسطين"
+    },
+    {
+      "q": "ما هو الكتاب المقدس للمسيحية؟",
+      "options": ["الإنجيل", "التوراة", "القرآن", "الكنزربا"],
+      "correct": "الإنجيل"
+    },
+    {
+      "q": "ما هي أهم تعاليم الديانة المسيحية؟",
+      "options": ["المحبة والتسامح", "القوة والغلبة", "الثروة والتملك", "الانعزال والزهد"],
+      "correct": "المحبة والتسامح"
+    },
+    {
+      "q": "ما هو الكتاب المقدس للصابئة؟",
+      "options": ["الكنزربا", "التوراة", "الإنجيل", "القرآن"],
+      "correct": "الكنزربا"
+    },
+    {
+      "q": "ما هو الصنم؟",
+      "options": ["ما يصنع من خشب أو ذهب أو فضة على هيئة صورة", "الحجارة الطبيعية", "الكتاب المقدس", "المعبد"],
+      "correct": "ما يصنع من خشب أو ذهب أو فضة على هيئة صورة"
+    },
+    {
+      "q": "ما هو الوثن؟",
+      "options": ["ما يصنع من حجارة", "ما يصنع من خشب", "ما يصنع من ذهب", "ما يصنع من فضة"],
+      "correct": "ما يصنع من حجارة"
+    },
+    {
+      "q": "ما هي أغراض الشعر في العصر الجاهلي؟",
+      "options": ["الفخر والرثاء والغزل والحماسة", "الدعوة الدينية فقط", "النقد السياسي فقط", "الوصف فقط"],
+      "correct": "الفخر والرثاء والغزل والحماسة"
+    },
+    {
+      "q": "ما الذي ميز ألفاظ الشعر الجاهلي؟",
+      "options": ["الصلابة والقوة في الفخر والرقة في الغزل", "الضعف والركاكة", "التكلف والصنعة", "الغرابة والتعقيد"],
+      "correct": "الصلابة والقوة في الفخر والرقة في الغزل"
+    },
+    {
+      "q": "ما هي العلوم التي ازدهرت عند العرب؟",
+      "options": ["الطب والفلك والأنواء والهندسة", "الفلسفة فقط", "الكيمياء فقط", "الفيزياء فقط"],
+      "correct": "الطب والفلك والأنواء والهندسة"
+    },
+    {
+      "q": "من هو طبيب العرب المشهور؟",
+      "options": ["الحارث الثقفي", "زهير بن الحميري", "أرسطو", "جالينوس"],
+      "correct": "الحارث الثقفي"
+    },
+    {
+      "q": "كيف استخدم العرب الهندسة؟",
+      "options": ["في بناء السدود وشق الطرق", "في صناعة الأسلحة فقط", "في التجارة فقط", "في الزراعة فقط"],
+      "correct": "في بناء السدود وشق الطرق"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي العوامل التي جعلت المجتمع العربي قبل الإسلام مجتمعاً ذكورياً؟",
+      "options": ["قساوة البيئة العربية", "الديانات الوثنية", "التنظيم السياسي", "النظام الاقتصادي"],
+      "correct": "قساوة البيئة العربية"
+    },
+    {
+      "q": "كيف كان ينظر أفراد القبيلة للفرد؟",
+      "options": ["كجزء لا ينفصل عن القبيلة", "ككيان مستقل", "كعدو محتمل", "كغريب"],
+      "correct": "كجزء لا ينفصل عن القبيلة"
+    },
+    {
+      "q": "ما هو العرف القبلي بالنسبة لحقوق المرأة؟",
+      "options": ["لم يكن للنساء حق في الملكية أو الإرث", "كان للنساء حقوق متساوية", "كانت النساء يملكن كل شيء", "كانت النساء يقودن القبائل"],
+      "correct": "لم يكن للنساء حق في الملكية أو الإرث"
+    },
+    {
+      "q": "ما هي الأدوار المتميزة للمرأة العربية قبل الإسلام؟",
+      "options": ["السياسية والدينية والتجارية والأدبية", "المنزلية فقط", "الزراعية فقط", "الحربية فقط"],
+      "correct": "السياسية والدينية والتجارية والأدبية"
+    },
+    {
+      "q": "من هي النساء اللواتي برزن في الجوانب السياسية والدينية؟",
+      "options": ["زنوبيا وبلقيس", "خديجة والخنساء", "الجليلة بنت مرة", "جميع ما سبق"],
+      "correct": "زنوبيا وبلقيس"
+    },
+    {
+      "q": "كيف شاركت المرأة في الحياة الأدبية؟",
+      "options": ["بنظم الشعر وامتلاك الفصاحة", "بالكتابة النثرية فقط", "بالخطابة فقط", "بالقصة فقط"],
+      "correct": "بنظم الشعر وامتلاك الفصاحة"
+    },
+    {
+      "q": "ما هي مكونات القبيلة الثلاثة؟",
+      "options": ["العرب الصليبة والحلفاء والعبيد", "الرجال والنساء والأطفال", "الشيوخ والشباب والصغار", "الأغنياء والفقراء والعبيد"],
+      "correct": "العرب الصليبة والحلفاء والعبيد"
+    },
+    {
+      "q": "ما هي رابطة العرب الصليبة؟",
+      "options": ["رابطة الدم والنسب من جد أعلى", "رابطة المصالح", "رابطة الجوار", "رابطة الدين"],
+      "correct": "رابطة الدم والنسب من جد أعلى"
+    },
+    {
+      "q": "كيف كان يتم اختيار شيخ القبيلة؟",
+      "options": ["من بين شيوخ القبيلة بتوفر صفات القيادة", "بالوراثة فقط", "بالقوة البدنية فقط", "بالثروة فقط"],
+      "correct": "من بين شيوخ القبيلة بتوفر صفات القيادة"
+    },
+    {
+      "q": "ما هي ألقاب زعيم القبيلة؟",
+      "options": ["الرئيس والشيخ والأمير والسيد", "الملك فقط", "الخليفة فقط", "السلطان فقط"],
+      "correct": "الرئيس والشيخ والأمير والسيد"
+    },
+    {
+      "q": "كيف كان يتمورث منصب الملك في الممالك العربية؟",
+      "options": ["من الأب إلى الابن", "بالانتخاب", "بالقوة", "بالشراء"],
+      "correct": "من الأب إلى الابن"
+    },
+    {
+      "q": "ما هي العوامل التي دفعت القبائل للتنقل والحركة؟",
+      "options": ["ضيق أسباب الحياة في الصحراء", "الرغبة في التجارة", "الرغبة في الحرب", "الرغبة في الاستكشاف"],
+      "correct": "ضيق أسباب الحياة في الصحراء"
+    },
+    {
+      "q": "ما هي التغيرات التي تحدث في شبه الجزيرة العربية بموسم سقوط الأمطار؟",
+      "options": ["تتحول إلى مراعي كثيرة الخصب", "تصبح أكثر جفافاً", "تزداد حرارة", "تهب الرياح القوية"],
+      "correct": "تتحول إلى مراعي كثيرة الخصب"
+    },
+    {
+      "q": "ما هي الأقسام الخمسة الكبرى لشبه الجزيرة العربية؟",
+      "options": ["تهامة والحجاز ونجد واليمن والعروض", "الشام والعراق واليمن والحجاز ونجد", "مصر واليمن والحجاز ونجد والعروض", "العراق والشام واليمن والحجاز ونجد"],
+      "correct": "تهامة والحجاز ونجد واليمن والعروض"
+    },
+    {
+      "q": "ما هو سبب تسمية العروض بهذا الاسم؟",
+      "options": ["لانتشار جبالها بين اليمن ونجد والعراق", "لاتساع مساحتها", "لكثرة أمطارها", "لانخفاض أرضها"],
+      "correct": "لانتشار جبالها بين اليمن ونجد والعراق"
+    },
+    {
+      "q": "ما هي طرق التجارة التي كانت تسير عليها القوافل المكية؟",
+      "options": ["طريق الشام-مكة وطريق مكة-اليمن", "طريق العراق فقط", "طريق مصر فقط", "طريق أفريقيا فقط"],
+      "correct": "طريق الشام-مكة وطريق مكة-اليمن"
+    },
+    {
+      "q": "ما هي البضائع التي كانت تأتي من الصين والهند وأفريقيا؟",
+      "options": ["الحرير من الصين والتوابل من الهند والعاج من أفريقيا", "القمح من الصين والذهب من الهند والفضة من أفريقيا", "الزيتون من الصين والتمور من الهند والجلود من أفريقيا", "الأسلحة من الصين والخيول من الهند والعبيد من أفريقيا"],
+      "correct": "الحرير من الصين والتوابل من الهند والعاج من أفريقيا"
+    },
+    {
+      "q": "كيف كانت تتم عمليات التبادل التجاري؟",
+      "options": ["بصفة وسيط في السلع المحلية والمستوردة", "بالإنتاج المحلي فقط", "بالاستيراد فقط", "بالتصدير فقط"],
+      "correct": "بصفة وسيط في السلع المحلية والمستوردة"
+    },
+    {
+      "q": "ما هي أهمية الأسواق العربية beyond التجارة؟",
+      "options": ["ميدان للتنافس الثقافي والأدبي", "للعبادة فقط", "للاجتماعات السياسية فقط", "للترفيه فقط"],
+      "correct": "ميدان للتنافس الثقافي والأدبي"
+    },
+    {
+      "q": "ما هو سجع الكهان؟",
+      "options": ["كلام مقفى غير موزون يدعي العلم بالغيب", "شعر موزون", "نثر عادي", "خطب سياسية"],
+      "correct": "كلام مقفى غير موزون يدعي العلم بالغيب"
+    },
+    {
+      "q": "ما هي خصائص العمارة العربية قبل الإسلام؟",
+      "options": ["بناء القلاع والحصون والأديرة والمعابد", "الأهرامات", "المعابد اليونانية", "القصور الرومانية"],
+      "correct": "بناء القلاع والحصون والأديرة والمعابد"
+    },
+    {
+      "q": "ما هو المبدأ الذي تعززه المعالم التاريخية والدينية في العالم العربي؟",
+      "options": ["التعايش السلمي", "الصراع الديني", "الانعزال", "التفرد"],
+      "correct": "التعايش السلمي"
+    },
+    {
+      "q": "كيف كان العرب يسجلون أحداثهم؟",
+      "options": ["بالشعر", "بالكتابة التاريخية", "بالنقوش فقط", "بالروايات الشفهية فقط"],
+      "correct": "بالشعر"
+    },
+    {
+      "q": "ما هي مميزات المعلقات الشعرية؟",
+      "options": ["جمعت بين العديد من الأغراض الشعرية", "تتناول غرضاً واحداً", "قصيرة ومختصرة", "كتبت بالنثر"],
+      "correct": "جمعت بين العديد من الأغراض الشعرية"
+    },
+    {
+      "q": "كيف كانت توزع القبائل العربية في العصر النبوي؟",
+      "options": ["في وسط وشمال الجزيرة العربية وبلاد الشام", "في جنوب الجزيرة فقط", "في العراق فقط", "في مصر فقط"],
+      "correct": "في وسط وشمال الجزيرة العربية وبلاد الشام"
+    },
+    {
+      "q": "ما هي الصفات الحسنة التي تميز بها العرب؟",
+      "options": ["الأمانة والاحترام والتعاون والتسامح", "الكذب والسرقة", "التغابن والإسراف", "النميمة والاستعباد"],
+      "correct": "الأمانة والاحترام والتعاون والتسامح"
+    },
+    {
+      "q": "ما هي الصفات السيئة التي انتشرت among العرب؟",
+      "options": ["الكذب والسرقة والتغابن والإسراف", "الأمانة والاحترام", "التعاون والتسامح", "الحوار السلمي"],
+      "correct": "الكذب والسرقة والتغابن والإسراف"
+    },
+    {
+      "q": "ما هو دور القبيلة في الدفاع عن أفرادها؟",
+      "options": ["دفع الدية ونصرتهم في الحروب", "تجاهل مشاكلهم", "طردهم من القبيلة", "معاقبتهم"],
+      "correct": "دفع الدية ونصرتهم في الحروب"
+    },
+    {
+      "q": "كيف كانت نظم الحكم في المجتمعات القبلية؟",
+      "options": ["مجلس من شيوخ القبيلة برئاسة زعيم", "حكم فردي مطلق", "ديمقراطية مباشرة", "حكم ديني"],
+      "correct": "مجلس من شيوخ القبيلة برئاسة زعيم"
+    },
+    {
+      "q": "ما هي العوامل التي ساعدت على قيام الحضارات في شبه الجزيرة العربية؟",
+      "options": ["توفر المياه والواحات", "المناخ البارد", "البعد عن طرق التجارة", "قلة السكان"],
+      "correct": "توفر المياه والواحات"
+    },
+    {
+      "q": "كيف أثرت البيئة على التنظيم الاجتماعي العربي؟",
+      "options": ["جعلته قبلياً يعتمد على التضامن", "جعلته فردياً", "جعلته طبقياً صارماً", "جعلته ديمقراطياً"],
+      "correct": "جعلته قبلياً يعتمد على التضامن"
+    },
+    {
+      "q": "ما هي العوامل التي ساهمت في تنوع الأديان في شبه الجزيرة العربية؟",
+      "options": ["الموقع الجغرافي والتجارة", "الانعزال الجغرافي", "التوحيد القبلي", "النظام السياسي"],
+      "correct": "الموقع الجغرافي والتجارة"
+    },
+    {
+      "q": "كيف أثرت الظروف التاريخية على تطور الديانات في شبه الجزيرة العربية؟",
+      "options": ["أدت إلى تنوع وانتشار الديانات", "أدت إلى انقراض الديانات", "أدت إلى توحيد الديانات", "أدت إلى عزلة الديانات"],
+      "correct": "أدت إلى تنوع وانتشار الديانات"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الثالث
+                // بداية أسئلة الفصل الرابع
+              {
+  "id": 4,
+  "silver": [
+    {
+      "q": "ما هو نسب النبي محمد (ص)؟",
+      "options": ["محمد بن عبد الله بن عبد المطلب بن هاشم", "محمد بن أبي بكر بن عبد المطلب", "محمد بن عبد المطلب بن هاشم", "محمد بن عبد الله بن أبي طالب"],
+      "correct": "محمد بن عبد الله بن عبد المطلب بن هاشم"
+    },
+    {
+      "q": "أين ولد النبي محمد (ص)؟",
+      "options": ["المدينة المنورة", "مكة المكرمة", "الطائف", "يثرب"],
+      "correct": "مكة المكرمة"
+    },
+    {
+      "q": "في أي عام ولد النبي محمد (ص)؟",
+      "options": ["عام الفيل 571م", "عام الحزن", "عام الفجار", "عام المقاطعة"],
+      "correct": "عام الفيل 571م"
+    },
+    {
+      "q": "من هي مرضع النبي محمد (ص)؟",
+      "options": ["آمنة بنت وهب", "خديجة بنت خويلد", "حليمة السعدية", "سمية بنت خياط"],
+      "correct": "حليمة السعدية"
+    },
+    {
+      "q": "من كفل النبي محمد (ص) بعد وفاة أمه؟",
+      "options": ["أبو طالب", "أبو لهب", "عبد المطلب", "العباس"],
+      "correct": "عبد المطلب"
+    },
+    {
+      "q": "من كفل النبي محمد (ص) بعد وفاة جده؟",
+      "options": ["أبو بكر الصديق", "أبو طالب", "عمر بن الخطاب", "حمزة بن عبد المطلب"],
+      "correct": "أبو طالب"
+    },
+    {
+      "q": "ما هي المهنة التي عمل بها النبي (ص) في صغره؟",
+      "options": ["التجارة", "الزراعة", "رعي الغنم", "الصناعة"],
+      "correct": "رعي الغنم"
+    },
+    {
+      "q": "كم كان عمر النبي (ص) عندما سافر مع عمه أبي طالب إلى الشام؟",
+      "options": ["10 سنوات", "13 سنة", "15 سنة", "18 سنة"],
+      "correct": "13 سنة"
+    },
+    {
+      "q": "ما هي الصفة التي اشتهر بها النبي (ص) قبل البعثة؟",
+      "options": ["الصادق الأمين", "الشجاع القوي", "الغني الكريم", "العالم الفقيه"],
+      "correct": "الصادق الأمين"
+    },
+    {
+      "q": "ما هي الحرب التي حدثت بين قريش وقيس عيلان في الأشهر الحرم؟",
+      "options": ["حلف الفضول", "حرب الفجار", "معركة بدر", "غزوة أحد"],
+      "correct": "حرب الفجار"
+    },
+    {
+      "q": "ما هو الحلف الذي عقدته قريش لنصرة المظلوم؟",
+      "options": ["حلف المطيبين", "حلف الفضول", "حلف الأحابيش", "حلف الخيرات"],
+      "correct": "حلف الفضول"
+    },
+    {
+      "q": "أين عقد حلف الفضول؟",
+      "options": ["في دار الأرقم", "في دار عبد الله بن جدعان", "في الكعبة", "في شعب أبي طالب"],
+      "correct": "في دار عبد الله بن جدعان"
+    },
+    {
+      "q": "كم كان عمر النبي (ص) عندما تزوج خديجة بنت خويلد؟",
+      "options": ["20 سنة", "24 سنة", "25 سنة", "30 سنة"],
+      "correct": "25 سنة"
+    },
+    {
+      "q": "من هي أول زوجات النبي محمد (ص)؟",
+      "options": ["عائشة بنت أبي بكر", "خديجة بنت خويلد", "سودة بنت زمعة", "حفصة بنت عمر"],
+      "correct": "خديجة بنت خويلد"
+    },
+    {
+      "q": "من كان خادم السيدة خديجة (رض)؟",
+      "options": ["بلال بن رباح", "ميسرة", "زيد بن حارثة", "عمار بن ياسر"],
+      "correct": "ميسرة"
+    },
+    {
+      "q": "كم سنة عاشت السيدة خديجة مع النبي (ص)؟",
+      "options": ["15 سنة", "20 سنة", "25 سنة", "30 سنة"],
+      "correct": "25 سنة"
+    },
+    {
+      "q": "كم كان عمر النبي (ص) عند إعادة بناء الكعبة؟",
+      "options": ["30 سنة", "35 سنة", "40 سنة", "45 سنة"],
+      "correct": "35 سنة"
+    },
+    {
+      "q": "ما هو الحل الذي قدمه النبي (ص) لنزاع قريش على وضع الحجر الأسود؟",
+      "options": ["وضع الحجر بنفسه", "تقسيم الحجر إلى أجزاء", "وضع الحجر في ثوب ورفعه جماعياً", "ترك الحجر جانباً"],
+      "correct": "وضع الحجر في ثوب ورفعه جماعياً"
+    },
+    {
+      "q": "أين كان النبي (ص) يتعبد قبل البعثة؟",
+      "options": ["غار ثور", "غار حراء", "جبل أحد", "جبل النور"],
+      "correct": "غار حراء"
+    },
+    {
+      "q": "كم كان عمر النبي (ص) عند البعثة؟",
+      "options": ["35 سنة", "38 سنة", "40 سنة", "42 سنة"],
+      "correct": "40 سنة"
+    },
+    {
+      "q": "ما هي أول آيات نزلت على النبي (ص)؟",
+      "options": ["آيات سورة الفاتحة", "آيات سورة المدثر", "آيات سورة العلق", "آيات سورة المزمل"],
+      "correct": "آيات سورة العلق"
+    },
+    {
+      "q": "من هو أول من آمن بالنبي (ص) من النساء؟",
+      "options": ["عائشة بنت أبي بكر", "خديجة بنت خويلد", "فاطمة الزهراء", "أم سلمة"],
+      "correct": "خديجة بنت خويلد"
+    },
+    {
+      "q": "من هو أول من آمن بالنبي (ص) من الصبيان؟",
+      "options": ["علي بن أبي طالب", "زيد بن حارثة", "عبد الله بن مسعود", "عمار بن ياسر"],
+      "correct": "علي بن أبي طالب"
+    },
+    {
+      "q": "من هو أول من آمن بالنبي (ص) من الرجال؟",
+      "options": ["أبو بكر الصديق", "عمر بن الخطاب", "عثمان بن عفان", "بلال بن رباح"],
+      "correct": "أبو بكر الصديق"
+    },
+    {
+      "q": "كم استمرت الدعوة السرية؟",
+      "options": ["سنة واحدة", "3 سنوات", "5 سنوات", "7 سنوات"],
+      "correct": "3 سنوات"
+    },
+    {
+      "q": "أين كان يجتمع المسلمون سراً في مكة؟",
+      "options": ["في دار الأرقم بن أبي الأرقم", "في دار أبي بكر", "في شعب أبي طالب", "في غار حراء"],
+      "correct": "في دار الأرقم بن أبي الأرقم"
+    },
+    {
+      "q": "ما هي السورة التي أمرت النبي (ص) بالجهر بالدعوة؟",
+      "options": ["سورة الحجر", "سورة المدثر", "سورة المزمل", "سورة الفاتحة"],
+      "correct": "سورة الحجر"
+    },
+    {
+      "q": "كم استمرت الدعوة الجهرية في مكة؟",
+      "options": ["5 سنوات", "7 سنوات", "10 سنوات", "13 سنة"],
+      "correct": "10 سنوات"
+    },
+    {
+      "q": "من هو عم النبي الذي عارض الدعوة بشدة؟",
+      "options": ["أبو طالب", "أبو لهب", "العباس", "حمزة"],
+      "correct": "أبو لهب"
+    },
+    {
+      "q": "من هو عم النبي الذي دافع عنه وحماه؟",
+      "options": ["أبو طالب", "أبو لهب", "العباس", "حمزة"],
+      "correct": "أبو طالب"
+    },
+    {
+      "q": "ما هي أول هجرة في الإسلام؟",
+      "options": ["الهجرة إلى المدينة", "الهجرة إلى الحبشة", "الهجرة إلى الطائف", "الهجرة إلى الشام"],
+      "correct": "الهجرة إلى الحبشة"
+    },
+    {
+      "q": "في أي عام كانت الهجرة إلى الحبشة؟",
+      "options": ["السنة الثالثة للبعثة", "السنة الخامسة للبعثة", "السنة السابعة للبعثة", "السنة العاشرة للبعثة"],
+      "correct": "السنة الخامسة للبعثة"
+    },
+    {
+      "q": "من هو ملك الحبشة الذي استقبل المسلمين؟",
+      "options": ["النجاشي", "قيصر", "كسرى", "مقوقس"],
+      "correct": "النجاشي"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي أسباب هجرة المسلمين إلى الحبشة؟",
+      "options": ["الاضطهاد والتعذيب في مكة", "الرغبة في التجارة", "البحث عن المراعي", "الاستكشاف الجغرافي"],
+      "correct": "الاضطهاد والتعذيب في مكة"
+    },
+    {
+      "q": "من أرسلت قريش إلى النجاشي لاستعادة المسلمين؟",
+      "options": ["أبو جهل وأبو لهب", "عمرو بن العاص وعبد الله بن أبي ربيعة", "عتبة وشيبة بن ربيعة", "أبو سفيان والحارث بن هشام"],
+      "correct": "عمرو بن العاص وعبد الله بن أبي ربيعة"
+    },
+    {
+      "q": "كم استمر حصار قريش للمسلمين في شعب أبي طالب؟",
+      "options": ["سنة واحدة", "3 سنوات", "5 سنوات", "7 سنوات"],
+      "correct": "3 سنوات"
+    },
+    {
+      "q": "ما الذي حدث لصحيفة المقاطعة التي علقت في الكعبة؟",
+      "options": ["سرقت", "احترقت", "أكلتها الأرضة", "مزقها المسلمون"],
+      "correct": "أكلتها الأرضة"
+    },
+    {
+      "q": "ما هو عام الحزن؟",
+      "options": ["العام الذي توفي فيه أبو طالب وخديجة", "عام الهجرة", "عام الفيل", "عام المقاطعة"],
+      "correct": "العام الذي توفي فيه أبو طالب وخديجة"
+    },
+    {
+      "q": "إلى أين خرج النبي (ص) بعد عام الحزن؟",
+      "options": ["إلى الحبشة", "إلى الطائف", "إلى المدينة", "إلى الشام"],
+      "correct": "إلى الطائف"
+    },
+    {
+      "q": "كيف استقبل أهل الطائف النبي (ص)؟",
+      "options": ["بالترحاب والقبول", "بالرفض والإيذاء", "بالهدوء واللامبالاة", "بالخوف والهرب"],
+      "correct": "بالرفض والإيذاء"
+    },
+    {
+      "q": "ما هي معجزة الإسراء والمعراج؟",
+      "options": ["انشقاق القمر", "رحلة النبي من مكة إلى القدس ثم العروج إلى السماوات", "نبع الماء من بين أصابعه", "تكثير الطعام"],
+      "correct": "رحلة النبي من مكة إلى القدس ثم العروج إلى السماوات"
+    },
+    {
+      "q": "من هم الأنصار؟",
+      "options": ["المهاجرون من مكة", "سكان يثرب الذين آمنوا ونصروا النبي", "قبائل قريش", "سكان الطائف"],
+      "correct": "سكان يثرب الذين آمنوا ونصروا النبي"
+    },
+    {
+      "q": "من هم المهاجرون؟",
+      "options": ["سكان يثرب", "المسلمون الذين هاجروا من مكة", "قبائل قيس", "سكان الحبشة"],
+      "correct": "المسلمون الذين هاجروا من مكة"
+    },
+    {
+      "q": "ما هي بيعة العقبة الأولى؟",
+      "options": ["بيعة 12 رجلاً من يثرب على الإسلام", "بيعة 73 رجلاً على النصرة", "بيعة النساء", "بيعة قريش"],
+      "correct": "بيعة 12 رجلاً من يثرب على الإسلام"
+    },
+    {
+      "q": "كم عدد الذين بايعوا في العقبة الأولى؟",
+      "options": ["6 رجال", "12 رجلاً", "73 رجلاً", "100 رجل"],
+      "correct": "12 رجلاً"
+    },
+    {
+      "q": "من أرسله النبي (ص) إلى يثرب بعد بيعة العقبة الأولى؟",
+      "options": ["علي بن أبي طالب", "مصعب بن عمير", "أبو بكر الصديق", "عمر بن الخطاب"],
+      "correct": "مصعب بن عمير"
+    },
+    {
+      "q": "ما هي بيعة العقبة الثانية؟",
+      "options": ["بيعة 12 رجلاً على الإسلام", "بيعة 73 رجلاً وامرأتين على النصرة", "بيعة قريش", "بيعة الأنصار"],
+      "correct": "بيعة 73 رجلاً وامرأتين على النصرة"
+    },
+    {
+      "q": "كم عدد الذين بايعوا في العقبة الثانية؟",
+      "options": ["12 رجلاً", "73 رجلاً وامرأتين", "100 رجل", "500 رجل"],
+      "correct": "73 رجلاً وامرأتين"
+    },
+    {
+      "q": "من هما المرأتان اللتان حضرتا بيعة العقبة الثانية؟",
+      "options": ["خديجة وعائشة", "فاطمة وزينب", "نسيبة بنت كعب وأسماء بنت عمرو", "أم سلمة وحفصة"],
+      "correct": "نسيبة بنت كعب وأسماء بنت عمرو"
+    },
+    {
+      "q": "كم عدد نقباء الأنصار الذين اختارهم النبي (ص)؟",
+      "options": ["5 نقباء", "9 نقباء", "12 نقيباً", "15 نقيباً"],
+      "correct": "12 نقيباً"
+    },
+    {
+      "q": "من أي القبائل كان النقباء الاثنا عشر؟",
+      "options": ["9 من الخزرج و3 من الأوس", "6 من الخزرج و6 من الأوس", "10 من الخزرج و2 من الأوس", "جميعهم من الخزرج"],
+      "correct": "9 من الخزرج و3 من الأوس"
+    },
+    {
+      "q": "ما هو الاسم الجديد ليثرب بعد الهجرة؟",
+      "options": ["مكة المكرمة", "الطائف", "المدينة المنورة", "القاهرة"],
+      "correct": "المدينة المنورة"
+    },
+    {
+      "q": "لماذا سميت يثرب بالمدينة المنورة؟",
+      "options": ["لوجود النخيل فيها", "لأنها كانت غنية بالماء", "لأنها أضاءت بنور الإسلام", "لأنها كانت مركزاً تجارياً"],
+      "correct": "لأنها أضاءت بنور الإسلام"
+    },
+    {
+      "q": "من رافق النبي (ص) في هجرته إلى المدينة؟",
+      "options": ["علي بن أبي طالب", "أبو بكر الصديق", "عمر بن الخطاب", "زيد بن حارثة"],
+      "correct": "أبو بكر الصديق"
+    },
+    {
+      "q": "أين اختبأ النبي (ص) وأبو بكر أثناء الهجرة؟",
+      "options": ["في غار حراء", "في غار ثور", "في شعب أبي طالب", "في دار الأرقم"],
+      "correct": "في غار ثور"
+    },
+    {
+      "q": "من نام في فراش النبي (ص) ليلة الهجرة؟",
+      "options": ["أبو بكر الصديق", "علي بن أبي طالب", "عمر بن الخطاب", "حمزة بن عبد المطلب"],
+      "correct": "علي بن أبي طالب"
+    },
+    {
+      "q": "ما هي أهم القيم الأخلاقية التي اتصف بها النبي (ص) قبل البعثة؟",
+      "options": ["الصدق والأمانة", "القوة والشجاعة", "الغنى والكرم", "العلم والحكمة"],
+      "correct": "الصدق والأمانة"
+    },
+    {
+      "q": "كيف كان النبي (ص) يحل النزاعات؟",
+      "options": ["بالقوة والعنف", "بالحكمة والطرق السلمية", "بالتجنب والهروب", "بالاستعانة بالقبائل"],
+      "correct": "بالحكمة والطرق السلمية"
+    },
+    {
+      "q": "ما هي أهم أحداث حياة النبي (ص) قبل البعثة؟",
+      "options": ["حرب الفجار وحلف الفضول", "غزوة بدر وأحد", "فتح مكة", "صلح الحديبية"],
+      "correct": "حرب الفجار وحلف الفضول"
+    },
+    {
+      "q": "ما هو موقف قريش من الدعوة الإسلامية؟",
+      "options": ["القبول والاستجابة", "الرفض والمعارضة", "الحياد واللامبالاة", "الدعم والمساندة"],
+      "correct": "الرفض والمعارضة"
+    },
+    {
+      "q": "ما هي أسباب معارضة قريش للدعوة؟",
+      "options": ["الخوف على المصالح الاقتصادية والاجتماعية", "الرغبة في الإسلام", "الخوف من الروم", "الرغبة في التغيير"],
+      "correct": "الخوف على المصالح الاقتصادية والاجتماعية"
+    },
+    {
+      "q": "ككان تعامل النبي (ص) مع تعذيب المشركين للمسلمين؟",
+      "options": ["بالثأر والانتقام", "بالصبر والثبات والوعد بالجنة", "بالهروب والاستسلام", "بالمفاوضة والمساومة"],
+      "correct": "بالصبر والثبات والوعد بالجنة"
+    },
+    {
+      "q": "من هو الصحابي الذي عذبته قريش حتى الموت؟",
+      "options": ["بلال بن رباح", "عمار بن ياسر", "ياسر بن عامر", "سمية بنت خياط"],
+      "correct": "ياسر بن عامر"
+    },
+    {
+      "q": "من هي أول شهيدة في الإسلام؟",
+      "options": ["خديجة بنت خويلد", "سمية بنت خياط", "فاطمة الزهراء", "عائشة بنت أبي بكر"],
+      "correct": "سمية بنت خياط"
+    },
+    {
+      "q": "كيف كان تعامل النجاشي مع المسلمين المهاجرين؟",
+      "options": ["بالرفض والإعادة", "بالقبول والحماية", "بالسجن والتعذيب", "بالتهديد والطرد"],
+      "correct": "بالقبول والحماية"
+    },
+    {
+      "q": "ما هي أهمية الهجرة إلى الحبشة؟",
+      "options": ["تأسيس أول دولة إسلامية", "حماية المسلمين من الاضطهاد", "التوسع التجاري", "الاستعداد للهجرة إلى المدينة"],
+      "correct": "حماية المسلمين من الاضطهاد"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي الدروس المستفادة من صبر النبي (ص) وأصحابه على التعذيب؟",
+      "options": ["أهمية الصبر والثبات على المبدأ", "ضرورة الانتقام من الأعداء", "التهرب من المواجهة", "التخلي عن المبادء تحت الضغط"],
+      "correct": "أهمية الصبر والثبات على المبدأ"
+    },
+    {
+      "q": "ما هي حكمة النبي (ص) في حل نزاع وضع الحجر الأسود؟",
+      "options": ["إشراك جميع القبائل في الحل", "فرض رأيه بالقوة", "تفويض الأمر لأبي بكر", "الهروب من المواجهة"],
+      "correct": "إشراك جميع القبائل في الحل"
+    },
+    {
+      "q": "كيف مثلت هجرة المسلمين إلى الحبشة مبدأ التعايش السلمي؟",
+      "options": ["بالعيش تحت حماية ملك مسيحي عادل", "بفرض الإسلام على السكان", "بالهروب من المواجهة", "بإنشاء دولة منعزلة"],
+      "correct": "بالعيش تحت حماية ملك مسيحي عادل"
+    },
+    {
+      "q": "ما هي أهمية بيعة العقبة في تاريخ الإسلام؟",
+      "options": ["تأسيس أول نواة للدولة الإسلامية", "بداية الدعوة السرية", "نهاية الدعوة في مكة", "بداية حرب الردة"],
+      "correct": "تأسيس أول نواة للدولة الإسلامية"
+    },
+    {
+      "q": "كيف أثرت شخصية النبي (ص) الأخلاقية في انتشار الإسلام؟",
+      "options": ["جذبت الناس بصدقها وأمانتها", "بالقوة والإجبار", "بالإغراء المادي", "بالتهديد والوعيد"],
+      "correct": "جذبت الناس بصدقها وأمانتها"
+    },
+    {
+      "q": "ما هي مراحل الدعوة الإسلامية في مكة؟",
+      "options": ["السرية ثم الجهرية", "الجهرية ثم السرية", "الدعوة الفردية فقط", "الدعوة الجماعية فقط"],
+      "correct": "السرية ثم الجهرية"
+    },
+    {
+      "q": "ما هو دور السيدة خديجة في الدعوة الإسلامية؟",
+      "options": ["الدعم المعنوي والمادي للنبي", "معارضة الدعوة", "الحياد", "الهجرة الأولى"],
+      "correct": "الدعم المعنوي والمادي للنبي"
+    },
+    {
+      "q": "ما هو دور أبي طالب في حماية الدعوة؟",
+      "options": ["الحماية والدفاع عن النبي", "معارضة الدعوة", "الحياد", "التهرب من المسؤولية"],
+      "correct": "الحماية والدفاع عن النبي"
+    },
+    {
+      "q": "كيف تعامل النبي (ص) مع إيذاء أهل الطائف؟",
+      "options": ["بالدعاء لهم بالهداية", "باللعن والانتقام", "بالحرب والقتال", "بالإعراض الكامل"],
+      "correct": "بالدعاء لهم بالهداية"
+    },
+    {
+      "q": "ما هي أهمية الإسراء والمعراج في العقيدة الإسلامية؟",
+      "options": ["تأكيد معجزة النبي وعلو مكانته", "بداية الهجرة", "نهاية الدعوة", "بداية الوحي"],
+      "correct": "تأكيد معجزة النبي وعلو مكانته"
+    },
+    {
+      "q": "كيف استطاع مصعب بن عمير نشر الإسلام في يثرب؟",
+      "options": ["بالحكمة والموعظة الحسنة", "بالقوة والإجبار", "بالإغراء المادي", "بالتهديد"],
+      "correct": "بالحكمة والموعظة الحسنة"
+    },
+    {
+      "q": "ما هي أسس الدعوة الإسلامية التي جاء بها النبي (ص)؟",
+      "options": ["الوحدانية وتزكية النفس", "تعدد الآلهة", "الطبقية الاجتماعية", "العنصرية القبلية"],
+      "correct": "الوحدانية وتزكية النفس"
+    },
+    {
+      "q": "كيف مثلت هجرة النبي (ص) نقطة تحول في التاريخ الإسلامي؟",
+      "options": ["بداية تأسيس الدولة الإسلامية", "نهاية الدعوة", "بداية حرب الردة", "نهاية الإسلام"],
+      "correct": "بداية تأسيس الدولة الإسلامية"
+    },
+    {
+      "q": "ما هي سمات شخصية النبي (ص) التي أهلته للقيادة؟",
+      "options": ["الصدق، الأمانة، الحكمة، الصبر", "القوة البدنية فقط", "الثروة المالية", "النسب القبلي فقط"],
+      "correct": "الصدق، الأمانة، الحكمة، الصبر"
+    },
+    {
+      "q": "كيف تعامل النبي (ص) مع مختلف الأديان في المدينة؟",
+      "options": ["بالتعايش السلمي واحترام المعتقدات", "بالإجبار على الإسلام", "بالطرد والنفي", "بالتجاهل"],
+      "correct": "بالتعايش السلمي واحترام المعتقدات"
+    },
+    {
+      "q": "ما هي أهمية مبدأ المساواة في الدعوة الإسلامية؟",
+      "options": ["كسر الحواجز الطبقية والقبلية", "إقامة طبقة جديدة", "تكريس النظام القبلي", "إلغاء الحرية الشخصية"],
+      "correct": "كسر الحواجز الطبقية والقبلية"
+    },
+    {
+      "q": "كيف أثر القرآن الكريم في تثبيت قلوب المسلمين؟",
+      "options": ["بآيات الصبر والثبات والوعد بالجنة", "بآيات الانتقام", "بآيات الترهيب فقط", "بآيات الترفيه"],
+      "correct": "بآيات الصبر والثبات والوعد بالجنة"
+    },
+    {
+      "q": "ما هو دور النساء في بيعة العقبة الثانية؟",
+      "options": ["المشاركة في البيعة ونشر الدعوة", "الاعتراض على البيعة", "الحياد", "منع الرجال من البيعة"],
+      "correct": "المشاركة في البيعة ونشر الدعوة"
+    },
+    {
+      "q": "كيف استفاد النبي (ص) من موسم الحج في الدعوة؟",
+      "options": ["بدعوة القبائل المختلفة للإسلام", "بالترويج التجاري", "بالهروب من مكة", "بالتجنب التام"],
+      "correct": "بدعوة القبائل المختلفة للإسلام"
+    },
+    {
+      "q": "ما هي حكمة النبي (ص) في اختيار الهجرة إلى المدينة؟",
+      "options": ["وجود نواة مسلمة مستعدة للنصرة", "قرب المدينة من مكة", "غنى المدينة المادي", "ضعف سكان المدينة"],
+      "correct": "وجود نواة مسلمة مستعدة للنصرة"
+    },
+    {
+      "q": "كيف مثلت قيادة النبي (ص) نموذجاً للقائد الحكيم؟",
+      "options": ["بالصبر، الحكمة، التخطيط، العدل", "بالاستبداد والقسوة", "بالتردد والضعف", "بالاعتماد على الآخرين فقط"],
+      "correct": "بالصبر، الحكمة، التخطيط، العدل"
+    },
+    {
+      "q": "ما هي العبر المستفادة من مقاطعة قريش للمسلمين؟",
+      "options": ["الصبر على الأذى والثبات على المبدأ", "الاستسلام للضغوط", "التخلي عن الدين", "الهروب بدون خطة"],
+      "correct": "الصبر على الأذى والثبات على المبدأ"
+    },
+    {
+      "q": "كيف تعامل النبي (ص) مع وفاة أهم داعميه (أبو طالب وخديجة)؟",
+      "options": ["بالصبر والثبات ومواصلة الدعوة", "باليأس والاستسلام", "بالانتقام من قريش", "بالتوقف عن الدعوة"],
+      "correct": "بالصبر والثبات ومواصلة الدعوة"
+    },
+    {
+      "q": "ما هي استراتيجية النبي (ص) في مواجهة عداوة قريش؟",
+      "options": ["الصبر، الحكمة، التخطيط، الهجرة", "المواجهة العسكرية المباشرة", "الاستسلام والتراجع", "الاعتماد على القبائل الأخرى فقط"],
+      "correct": "الصبر، الحكمة، التخطيط، الهجرة"
+    },
+    {
+      "q": "كيف أعد النبي (ص) خطة الهجرة؟",
+      "options": ["بالتخطيط الدقيق والسرية التامة", "بالإعلان العلني", "بدون تخطيط", "باعتماد على الحظ"],
+      "correct": "بالتخطيط الدقيق والسرية التامة"
+    },
+    {
+      "q": "ما هو تأثير هجرة النبي (ص) على تاريخ العالم؟",
+      "options": ["بداية التاريخ الإسلامي وتأسيس دولة", "نهاية الدعوة الإسلامية", "بداية العصر الجاهلي", "نهاية مكة"],
+      "correct": "بداية التاريخ الإسلامي وتأسيس دولة"
+    },
+    {
+      "q": "كيف حفظت العناية الإلهية النبي (ص) أثناء الهجرة؟",
+      "options": ["بإخفائه في الغار ونسج العنكبوت", "بجيش من الملائكة", "بهطول المطر", "بظلام الليل"],
+      "correct": "بإخفائه في الغار ونسج العنكبوت"
+    },
+    {
+      "q": "ما هي أهمية اختيار النبي (ص) لأبي بكر رفيقاً في الهجرة؟",
+      "options": ["لصدقه وإيمانه وثباته", "لقوته البدنية", "لغنى أبي بكر", "لقرابته من النبي"],
+      "correct": "لصدقه وإيمانه وثباته"
+    },
+    {
+      "q": "كيف مثلت الهجرة انتصاراً للإرادة والإيمان؟",
+      "options": ["بالتغلب على الصعاب بالصبر والإيمان", "بالهروب من المشاكل", "بالاعتماد على القوة فقط", "بالصدفة"],
+      "correct": "بالتغلب على الصعاب بالصبر والإيمان"
+    },
+    {
+      "q": "ما هي الدروس المستفادة من حياة النبي (ص) في مكة؟",
+      "options": ["الصبر، الثبات، الحكمة، التخطيط", "الاستسلام للظروف", "الاعتماد على الآخرين", "التسرع والاندفاع"],
+      "correct": "الصبر، الثبات، الحكمة، التخطيط"
+    },
+    {
+      "q": "كيف شكلت حياة النبي (ص) نموذجاً للقدوة الحسنة؟",
+      "options": ["بالصدق، الأمانة، العدل، الرحمة", "بالقسوة والغلظة", "بالتكبر والتعالي", "بالتواكل"],
+      "correct": "بالصدق، الأمانة، العدل، الرحمة"
+    },
+    {
+      "q": "ما هي رسالة النبي (ص) العالمية من خلال سيرته في مكة؟",
+      "options": ["الرحمة للعالمين والعدل والمساواة", "الانغلاق والقبلية", "العدوانية", "التمييز العنصري"],
+      "correct": "الرحمة للعالمين والعدل والمساواة"
+    },
+    {
+      "q": "كيف يمكن الاقتداء بسيرة النبي (ص) في حياتنا المعاصرة؟",
+      "options": ["بالصدق، الأمانة، الصبر، العدل", "بالتنافس المادي", "بالأنانية", "بالتقليد الأعمى"],
+      "correct": "بالصدق، الأمانة، الصبر، العدل"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الرابع
+                // بداية أسئلة الفصل الخامس
+                {
+  "id": 5,
+  "silver": [
+    {
+      "q": "ما هو نسب النبي محمد (ص)؟",
+      "options": ["محمد بن عبد الله بن عبد المطلب بن هاشم", "محمد بن أبي بكر بن عبد المطلب", "محمد بن عبد المطلب بن هاشم", "محمد بن عبد الله بن أبي طالب"],
+      "correct": "محمد بن عبد الله بن عبد المطلب بن هاشم"
+    },
+    {
+      "q": "أين ولد النبي محمد (ص)؟",
+      "options": ["المدينة المنورة", "مكة المكرمة", "الطائف", "يثرب"],
+      "correct": "مكة المكرمة"
+    },
+    {
+      "q": "في أي عام ولد النبي محمد (ص)؟",
+      "options": ["عام الفيل 571م", "عام الحزن", "عام الفجار", "عام المقاطعة"],
+      "correct": "عام الفيل 571م"
+    },
+    {
+      "q": "من هي مرضع النبي محمد (ص)؟",
+      "options": ["آمنة بنت وهب", "خديجة بنت خويلد", "حليمة السعدية", "سمية بنت خياط"],
+      "correct": "حليمة السعدية"
+    },
+    {
+      "q": "من كفل النبي محمد (ص) بعد وفاة أمه؟",
+      "options": ["أبو طالب", "أبو لهب", "عبد المطلب", "العباس"],
+      "correct": "عبد المطلب"
+    },
+    {
+      "q": "من كفل النبي محمد (ص) بعد وفاة جده؟",
+      "options": ["أبو بكر الصديق", "أبو طالب", "عمر بن الخطاب", "حمزة بن عبد المطلب"],
+      "correct": "أبو طالب"
+    },
+    {
+      "q": "ما هي المهنة التي عمل بها النبي (ص) في صغره؟",
+      "options": ["التجارة", "الزراعة", "رعي الغنم", "الصناعة"],
+      "correct": "رعي الغنم"
+    },
+    {
+      "q": "كم كان عمر النبي (ص) عندما سافر مع عمه أبي طالب إلى الشام؟",
+      "options": ["10 سنوات", "13 سنة", "15 سنة", "18 سنة"],
+      "correct": "13 سنة"
+    },
+    {
+      "q": "ما هي الصفة التي اشتهر بها النبي (ص) قبل البعثة؟",
+      "options": ["الصادق الأمين", "الشجاع القوي", "الغني الكريم", "العالم الفقيه"],
+      "correct": "الصادق الأمين"
+    },
+    {
+      "q": "ما هي الحرب التي حدثت بين قريش وقيس عيلان في الأشهر الحرم؟",
+      "options": ["حلف الفضول", "حرب الفجار", "معركة بدر", "غزوة أحد"],
+      "correct": "حرب الفجار"
+    },
+    {
+      "q": "ما هو الحلف الذي عقدته قريش لنصرة المظلوم؟",
+      "options": ["حلف المطيبين", "حلف الفضول", "حلف الأحابيش", "حلف الخيرات"],
+      "correct": "حلف الفضول"
+    },
+    {
+      "q": "أين عقد حلف الفضول؟",
+      "options": ["في دار الأرقم", "في دار عبد الله بن جدعان", "في الكعبة", "في شعب أبي طالب"],
+      "correct": "في دار عبد الله بن جدعان"
+    },
+    {
+      "q": "كم كان عمر النبي (ص) عندما تزوج خديجة بنت خويلد؟",
+      "options": ["20 سنة", "24 سنة", "25 سنة", "30 سنة"],
+      "correct": "25 سنة"
+    },
+    {
+      "q": "من هي أول زوجات النبي محمد (ص)؟",
+      "options": ["عائشة بنت أبي بكر", "خديجة بنت خويلد", "سودة بنت زمعة", "حفصة بنت عمر"],
+      "correct": "خديجة بنت خويلد"
+    },
+    {
+      "q": "من كان خادم السيدة خديجة (رض)؟",
+      "options": ["بلال بن رباح", "ميسرة", "زيد بن حارثة", "عمار بن ياسر"],
+      "correct": "ميسرة"
+    },
+    {
+      "q": "كم سنة عاشت السيدة خديجة مع النبي (ص)؟",
+      "options": ["15 سنة", "20 سنة", "25 سنة", "30 سنة"],
+      "correct": "25 سنة"
+    },
+    {
+      "q": "كم كان عمر النبي (ص) عند إعادة بناء الكعبة؟",
+      "options": ["30 سنة", "35 سنة", "40 سنة", "45 سنة"],
+      "correct": "35 سنة"
+    },
+    {
+      "q": "ما هو الحل الذي قدمه النبي (ص) لنزاع قريش على وضع الحجر الأسود؟",
+      "options": ["وضع الحجر بنفسه", "تقسيم الحجر إلى أجزاء", "وضع الحجر في ثوب ورفعه جماعياً", "ترك الحجر جانباً"],
+      "correct": "وضع الحجر في ثوب ورفعه جماعياً"
+    },
+    {
+      "q": "أين كان النبي (ص) يتعبد قبل البعثة؟",
+      "options": ["غار ثور", "غار حراء", "جبل أحد", "جبل النور"],
+      "correct": "غار حراء"
+    },
+    {
+      "q": "كم كان عمر النبي (ص) عند البعثة؟",
+      "options": ["35 سنة", "38 سنة", "40 سنة", "42 سنة"],
+      "correct": "40 سنة"
+    },
+    {
+      "q": "ما هي أول آيات نزلت على النبي (ص)؟",
+      "options": ["آيات سورة الفاتحة", "آيات سورة المدثر", "آيات سورة العلق", "آيات سورة المزمل"],
+      "correct": "آيات سورة العلق"
+    },
+    {
+      "q": "من هو أول من آمن بالنبي (ص) من النساء؟",
+      "options": ["عائشة بنت أبي بكر", "خديجة بنت خويلد", "فاطمة الزهراء", "أم سلمة"],
+      "correct": "خديجة بنت خويلد"
+    },
+    {
+      "q": "من هو أول من آمن بالنبي (ص) من الصبيان؟",
+      "options": ["علي بن أبي طالب", "زيد بن حارثة", "عبد الله بن مسعود", "عمار بن ياسر"],
+      "correct": "علي بن أبي طالب"
+    },
+    {
+      "q": "من هو أول من آمن بالنبي (ص) من الرجال؟",
+      "options": ["أبو بكر الصديق", "عمر بن الخطاب", "عثمان بن عفان", "بلال بن رباح"],
+      "correct": "أبو بكر الصديق"
+    },
+    {
+      "q": "كم استمرت الدعوة السرية؟",
+      "options": ["سنة واحدة", "3 سنوات", "5 سنوات", "7 سنوات"],
+      "correct": "3 سنوات"
+    },
+    {
+      "q": "أين كان يجتمع المسلمون سراً في مكة؟",
+      "options": ["في دار الأرقم بن أبي الأرقم", "في دار أبي بكر", "في شعب أبي طالب", "في غار حراء"],
+      "correct": "في دار الأرقم بن أبي الأرقم"
+    },
+    {
+      "q": "ما هي السورة التي أمرت النبي (ص) بالجهر بالدعوة؟",
+      "options": ["سورة الحجر", "سورة المدثر", "سورة المزمل", "سورة الفاتحة"],
+      "correct": "سورة الحجر"
+    },
+    {
+      "q": "كم استمرت الدعوة الجهرية في مكة؟",
+      "options": ["5 سنوات", "7 سنوات", "10 سنوات", "13 سنة"],
+      "correct": "10 سنوات"
+    },
+    {
+      "q": "من هو عم النبي الذي عارض الدعوة بشدة؟",
+      "options": ["أبو طالب", "أبو لهب", "العباس", "حمزة"],
+      "correct": "أبو لهب"
+    },
+    {
+      "q": "من هو عم النبي الذي دافع عنه وحماه؟",
+      "options": ["أبو طالب", "أبو لهب", "العباس", "حمزة"],
+      "correct": "أبو طالب"
+    },
+    {
+      "q": "ما هي أول هجرة في الإسلام؟",
+      "options": ["الهجرة إلى المدينة", "الهجرة إلى الحبشة", "الهجرة إلى الطائف", "الهجرة إلى الشام"],
+      "correct": "الهجرة إلى الحبشة"
+    },
+    {
+      "q": "في أي عام كانت الهجرة إلى الحبشة؟",
+      "options": ["السنة الثالثة للبعثة", "السنة الخامسة للبعثة", "السنة السابعة للبعثة", "السنة العاشرة للبعثة"],
+      "correct": "السنة الخامسة للبعثة"
+    },
+    {
+      "q": "من هو ملك الحبشة الذي استقبل المسلمين؟",
+      "options": ["النجاشي", "قيصر", "كسرى", "مقوقس"],
+      "correct": "النجاشي"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هي أسباب هجرة المسلمين إلى الحبشة؟",
+      "options": ["الاضطهاد والتعذيب في مكة", "الرغبة في التجارة", "البحث عن المراعي", "الاستكشاف الجغرافي"],
+      "correct": "الاضطهاد والتعذيب في مكة"
+    },
+    {
+      "q": "من أرسلت قريش إلى النجاشي لاستعادة المسلمين؟",
+      "options": ["أبو جهل وأبو لهب", "عمرو بن العاص وعبد الله بن أبي ربيعة", "عتبة وشيبة بن ربيعة", "أبو سفيان والحارث بن هشام"],
+      "correct": "عمرو بن العاص وعبد الله بن أبي ربيعة"
+    },
+    {
+      "q": "كم استمر حصار قريش للمسلمين في شعب أبي طالب؟",
+      "options": ["سنة واحدة", "3 سنوات", "5 سنوات", "7 سنوات"],
+      "correct": "3 سنوات"
+    },
+    {
+      "q": "ما الذي حدث لصحيفة المقاطعة التي علقت في الكعبة؟",
+      "options": ["سرقت", "احترقت", "أكلتها الأرضة", "مزقها المسلمون"],
+      "correct": "أكلتها الأرضة"
+    },
+    {
+      "q": "ما هو عام الحزن؟",
+      "options": ["العام الذي توفي فيه أبو طالب وخديجة", "عام الهجرة", "عام الفيل", "عام المقاطعة"],
+      "correct": "العام الذي توفي فيه أبو طالب وخديجة"
+    },
+    {
+      "q": "إلى أين خرج النبي (ص) بعد عام الحزن؟",
+      "options": ["إلى الحبشة", "إلى الطائف", "إلى المدينة", "إلى الشام"],
+      "correct": "إلى الطائف"
+    },
+    {
+      "q": "كيف استقبل أهل الطائف النبي (ص)؟",
+      "options": ["بالترحاب والقبول", "بالرفض والإيذاء", "بالهدوء واللامبالاة", "بالخوف والهرب"],
+      "correct": "بالرفض والإيذاء"
+    },
+    {
+      "q": "ما هي معجزة الإسراء والمعراج؟",
+      "options": ["انشقاق القمر", "رحلة النبي من مكة إلى القدس ثم العروج إلى السماوات", "نبع الماء من بين أصابعه", "تكثير الطعام"],
+      "correct": "رحلة النبي من مكة إلى القدس ثم العروج إلى السماوات"
+    },
+    {
+      "q": "من هم الأنصار؟",
+      "options": ["المهاجرون من مكة", "سكان يثرب الذين آمنوا ونصروا النبي", "قبائل قريش", "سكان الطائف"],
+      "correct": "سكان يثرب الذين آمنوا ونصروا النبي"
+    },
+    {
+      "q": "من هم المهاجرون؟",
+      "options": ["سكان يثرب", "المسلمون الذين هاجروا من مكة", "قبائل قيس", "سكان الحبشة"],
+      "correct": "المسلمون الذين هاجروا من مكة"
+    },
+    {
+      "q": "ما هي بيعة العقبة الأولى؟",
+      "options": ["بيعة 12 رجلاً من يثرب على الإسلام", "بيعة 73 رجلاً على النصرة", "بيعة النساء", "بيعة قريش"],
+      "correct": "بيعة 12 رجلاً من يثرب على الإسلام"
+    },
+    {
+      "q": "كم عدد الذين بايعوا في العقبة الأولى؟",
+      "options": ["6 رجال", "12 رجلاً", "73 رجلاً", "100 رجل"],
+      "correct": "12 رجلاً"
+    },
+    {
+      "q": "من أرسله النبي (ص) إلى يثرب بعد بيعة العقبة الأولى؟",
+      "options": ["علي بن أبي طالب", "مصعب بن عمير", "أبو بكر الصديق", "عمر بن الخطاب"],
+      "correct": "مصعب بن عمير"
+    },
+    {
+      "q": "ما هي بيعة العقبة الثانية؟",
+      "options": ["بيعة 12 رجلاً على الإسلام", "بيعة 73 رجلاً وامرأتين على النصرة", "بيعة قريش", "بيعة الأنصار"],
+      "correct": "بيعة 73 رجلاً وامرأتين على النصرة"
+    },
+    {
+      "q": "كم عدد الذين بايعوا في العقبة الثانية؟",
+      "options": ["12 رجلاً", "73 رجلاً وامرأتين", "100 رجل", "500 رجل"],
+      "correct": "73 رجلاً وامرأتين"
+    },
+    {
+      "q": "من هما المرأتان اللتان حضرتا بيعة العقبة الثانية؟",
+      "options": ["خديجة وعائشة", "فاطمة وزينب", "نسيبة بنت كعب وأسماء بنت عمرو", "أم سلمة وحفصة"],
+      "correct": "نسيبة بنت كعب وأسماء بنت عمرو"
+    },
+    {
+      "q": "كم عدد نقباء الأنصار الذين اختارهم النبي (ص)؟",
+      "options": ["5 نقباء", "9 نقباء", "12 نقيباً", "15 نقيباً"],
+      "correct": "12 نقيباً"
+    },
+    {
+      "q": "من أي القبائل كان النقباء الاثنا عشر؟",
+      "options": ["9 من الخزرج و3 من الأوس", "6 من الخزرج و6 من الأوس", "10 من الخزرج و2 من الأوس", "جميعهم من الخزرج"],
+      "correct": "9 من الخزرج و3 من الأوس"
+    },
+    {
+      "q": "ما هو الاسم الجديد ليثرب بعد الهجرة؟",
+      "options": ["مكة المكرمة", "الطائف", "المدينة المنورة", "القاهرة"],
+      "correct": "المدينة المنورة"
+    },
+    {
+      "q": "لماذا سميت يثرب بالمدينة المنورة؟",
+      "options": ["لوجود النخيل فيها", "لأنها كانت غنية بالماء", "لأنها أضاءت بنور الإسلام", "لأنها كانت مركزاً تجارياً"],
+      "correct": "لأنها أضاءت بنور الإسلام"
+    },
+    {
+      "q": "من رافق النبي (ص) في هجرته إلى المدينة؟",
+      "options": ["علي بن أبي طالب", "أبو بكر الصديق", "عمر بن الخطاب", "زيد بن حارثة"],
+      "correct": "أبو بكر الصديق"
+    },
+    {
+      "q": "أين اختبأ النبي (ص) وأبو بكر أثناء الهجرة؟",
+      "options": ["في غار حراء", "في غار ثور", "في شعب أبي طالب", "في دار الأرقم"],
+      "correct": "في غار ثور"
+    },
+    {
+      "q": "من نام في فراش النبي (ص) ليلة الهجرة؟",
+      "options": ["أبو بكر الصديق", "علي بن أبي طالب", "عمر بن الخطاب", "حمزة بن عبد المطلب"],
+      "correct": "علي بن أبي طالب"
+    },
+    {
+      "q": "ما هي أهم القيم الأخلاقية التي اتصف بها النبي (ص) قبل البعثة؟",
+      "options": ["الصدق والأمانة", "القوة والشجاعة", "الغنى والكرم", "العلم والحكمة"],
+      "correct": "الصدق والأمانة"
+    },
+    {
+      "q": "كيف كان النبي (ص) يحل النزاعات؟",
+      "options": ["بالقوة والعنف", "بالحكمة والطرق السلمية", "بالتجنب والهروب", "بالاستعانة بالقبائل"],
+      "correct": "بالحكمة والطرق السلمية"
+    },
+    {
+      "q": "ما هي أهم أحداث حياة النبي (ص) قبل البعثة؟",
+      "options": ["حرب الفجار وحلف الفضول", "غزوة بدر وأحد", "فتح مكة", "صلح الحديبية"],
+      "correct": "حرب الفجار وحلف الفضول"
+    },
+    {
+      "q": "ما هو موقف قريش من الدعوة الإسلامية؟",
+      "options": ["القبول والاستجابة", "الرفض والمعارضة", "الحياد واللامبالاة", "الدعم والمساندة"],
+      "correct": "الرفض والمعارضة"
+    },
+    {
+      "q": "ما هي أسباب معارضة قريش للدعوة؟",
+      "options": ["الخوف على المصالح الاقتصادية والاجتماعية", "الرغبة في الإسلام", "الخوف من الروم", "الرغبة في التغيير"],
+      "correct": "الخوف على المصالح الاقتصادية والاجتماعية"
+    },
+    {
+      "q": "ككان تعامل النبي (ص) مع تعذيب المشركين للمسلمين؟",
+      "options": ["بالثأر والانتقام", "بالصبر والثبات والوعد بالجنة", "بالهروب والاستسلام", "بالمفاوضة والمساومة"],
+      "correct": "بالصبر والثبات والوعد بالجنة"
+    },
+    {
+      "q": "من هو الصحابي الذي عذبته قريش حتى الموت؟",
+      "options": ["بلال بن رباح", "عمار بن ياسر", "ياسر بن عامر", "سمية بنت خياط"],
+      "correct": "ياسر بن عامر"
+    },
+    {
+      "q": "من هي أول شهيدة في الإسلام؟",
+      "options": ["خديجة بنت خويلد", "سمية بنت خياط", "فاطمة الزهراء", "عائشة بنت أبي بكر"],
+      "correct": "سمية بنت خياط"
+    },
+    {
+      "q": "كيف كان تعامل النجاشي مع المسلمين المهاجرين؟",
+      "options": ["بالرفض والإعادة", "بالقبول والحماية", "بالسجن والتعذيب", "بالتهديد والطرد"],
+      "correct": "بالقبول والحماية"
+    },
+    {
+      "q": "ما هي أهمية الهجرة إلى الحبشة؟",
+      "options": ["تأسيس أول دولة إسلامية", "حماية المسلمين من الاضطهاد", "التوسع التجاري", "الاستعداد للهجرة إلى المدينة"],
+      "correct": "حماية المسلمين من الاضطهاد"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "ما هي الدروس المستفادة من صبر النبي (ص) وأصحابه على التعذيب؟",
+      "options": ["أهمية الصبر والثبات على المبدأ", "ضرورة الانتقام من الأعداء", "التهرب من المواجهة", "التخلي عن المبادء تحت الضغط"],
+      "correct": "أهمية الصبر والثبات على المبدأ"
+    },
+    {
+      "q": "ما هي حكمة النبي (ص) في حل نزاع وضع الحجر الأسود؟",
+      "options": ["إشراك جميع القبائل في الحل", "فرض رأيه بالقوة", "تفويض الأمر لأبي بكر", "الهروب من المواجهة"],
+      "correct": "إشراك جميع القبائل في الحل"
+    },
+    {
+      "q": "كيف مثلت هجرة المسلمين إلى الحبشة مبدأ التعايش السلمي؟",
+      "options": ["بالعيش تحت حماية ملك مسيحي عادل", "بفرض الإسلام على السكان", "بالهروب من المواجهة", "بإنشاء دولة منعزلة"],
+      "correct": "بالعيش تحت حماية ملك مسيحي عادل"
+    },
+    {
+      "q": "ما هي أهمية بيعة العقبة في تاريخ الإسلام؟",
+      "options": ["تأسيس أول نواة للدولة الإسلامية", "بداية الدعوة السرية", "نهاية الدعوة في مكة", "بداية حرب الردة"],
+      "correct": "تأسيس أول نواة للدولة الإسلامية"
+    },
+    {
+      "q": "كيف أثرت شخصية النبي (ص) الأخلاقية في انتشار الإسلام؟",
+      "options": ["جذبت الناس بصدقها وأمانتها", "بالقوة والإجبار", "بالإغراء المادي", "بالتهديد والوعيد"],
+      "correct": "جذبت الناس بصدقها وأمانتها"
+    },
+    {
+      "q": "ما هي مراحل الدعوة الإسلامية في مكة؟",
+      "options": ["السرية ثم الجهرية", "الجهرية ثم السرية", "الدعوة الفردية فقط", "الدعوة الجماعية فقط"],
+      "correct": "السرية ثم الجهرية"
+    },
+    {
+      "q": "ما هو دور السيدة خديجة في الدعوة الإسلامية؟",
+      "options": ["الدعم المعنوي والمادي للنبي", "معارضة الدعوة", "الحياد", "الهجرة الأولى"],
+      "correct": "الدعم المعنوي والمادي للنبي"
+    },
+    {
+      "q": "ما هو دور أبي طالب في حماية الدعوة؟",
+      "options": ["الحماية والدفاع عن النبي", "معارضة الدعوة", "الحياد", "التهرب من المسؤولية"],
+      "correct": "الحماية والدفاع عن النبي"
+    },
+    {
+      "q": "كيف تعامل النبي (ص) مع إيذاء أهل الطائف؟",
+      "options": ["بالدعاء لهم بالهداية", "باللعن والانتقام", "بالحرب والقتال", "بالإعراض الكامل"],
+      "correct": "بالدعاء لهم بالهداية"
+    },
+    {
+      "q": "ما هي أهمية الإسراء والمعراج في العقيدة الإسلامية؟",
+      "options": ["تأكيد معجزة النبي وعلو مكانته", "بداية الهجرة", "نهاية الدعوة", "بداية الوحي"],
+      "correct": "تأكيد معجزة النبي وعلو مكانته"
+    },
+    {
+      "q": "كيف استطاع مصعب بن عمير نشر الإسلام في يثرب؟",
+      "options": ["بالحكمة والموعظة الحسنة", "بالقوة والإجبار", "بالإغراء المادي", "بالتهديد"],
+      "correct": "بالحكمة والموعظة الحسنة"
+    },
+    {
+      "q": "ما هي أسس الدعوة الإسلامية التي جاء بها النبي (ص)؟",
+      "options": ["الوحدانية وتزكية النفس", "تعدد الآلهة", "الطبقية الاجتماعية", "العنصرية القبلية"],
+      "correct": "الوحدانية وتزكية النفس"
+    },
+    {
+      "q": "كيف مثلت هجرة النبي (ص) نقطة تحول في التاريخ الإسلامي؟",
+      "options": ["بداية تأسيس الدولة الإسلامية", "نهاية الدعوة", "بداية حرب الردة", "نهاية الإسلام"],
+      "correct": "بداية تأسيس الدولة الإسلامية"
+    },
+    {
+      "q": "ما هي سمات شخصية النبي (ص) التي أهلته للقيادة؟",
+      "options": ["الصدق، الأمانة، الحكمة، الصبر", "القوة البدنية فقط", "الثروة المالية", "النسب القبلي فقط"],
+      "correct": "الصدق، الأمانة، الحكمة، الصبر"
+    },
+    {
+      "q": "كيف تعامل النبي (ص) مع مختلف الأديان في المدينة؟",
+      "options": ["بالتعايش السلمي واحترام المعتقدات", "بالإجبار على الإسلام", "بالطرد والنفي", "بالتجاهل"],
+      "correct": "بالتعايش السلمي واحترام المعتقدات"
+    },
+    {
+      "q": "ما هي أهمية مبدأ المساواة في الدعوة الإسلامية؟",
+      "options": ["كسر الحواجز الطبقية والقبلية", "إقامة طبقة جديدة", "تكريس النظام القبلي", "إلغاء الحرية الشخصية"],
+      "correct": "كسر الحواجز الطبقية والقبلية"
+    },
+    {
+      "q": "كيف أثر القرآن الكريم في تثبيت قلوب المسلمين؟",
+      "options": ["بآيات الصبر والثبات والوعد بالجنة", "بآيات الانتقام", "بآيات الترهيب فقط", "بآيات الترفيه"],
+      "correct": "بآيات الصبر والثبات والوعد بالجنة"
+    },
+    {
+      "q": "ما هو دور النساء في بيعة العقبة الثانية؟",
+      "options": ["المشاركة في البيعة ونشر الدعوة", "الاعتراض على البيعة", "الحياد", "منع الرجال من البيعة"],
+      "correct": "المشاركة في البيعة ونشر الدعوة"
+    },
+    {
+      "q": "كيف استفاد النبي (ص) من موسم الحج في الدعوة؟",
+      "options": ["بدعوة القبائل المختلفة للإسلام", "بالترويج التجاري", "بالهروب من مكة", "بالتجنب التام"],
+      "correct": "بدعوة القبائل المختلفة للإسلام"
+    },
+    {
+      "q": "ما هي حكمة النبي (ص) في اختيار الهجرة إلى المدينة؟",
+      "options": ["وجود نواة مسلمة مستعدة للنصرة", "قرب المدينة من مكة", "غنى المدينة المادي", "ضعف سكان المدينة"],
+      "correct": "وجود نواة مسلمة مستعدة للنصرة"
+    },
+    {
+      "q": "كيف مثلت قيادة النبي (ص) نموذجاً للقائد الحكيم؟",
+      "options": ["بالصبر، الحكمة، التخطيط، العدل", "بالاستبداد والقسوة", "بالتردد والضعف", "بالاعتماد على الآخرين فقط"],
+      "correct": "بالصبر، الحكمة، التخطيط، العدل"
+    },
+    {
+      "q": "ما هي العبر المستفادة من مقاطعة قريش للمسلمين؟",
+      "options": ["الصبر على الأذى والثبات على المبدأ", "الاستسلام للضغوط", "التخلي عن الدين", "الهروب بدون خطة"],
+      "correct": "الصبر على الأذى والثبات على المبدأ"
+    },
+    {
+      "q": "كيف تعامل النبي (ص) مع وفاة أهم داعميه (أبو طالب وخديجة)؟",
+      "options": ["بالصبر والثبات ومواصلة الدعوة", "باليأس والاستسلام", "بالانتقام من قريش", "بالتوقف عن الدعوة"],
+      "correct": "بالصبر والثبات ومواصلة الدعوة"
+    },
+    {
+      "q": "ما هي استراتيجية النبي (ص) في مواجهة عداوة قريش؟",
+      "options": ["الصبر، الحكمة، التخطيط، الهجرة", "المواجهة العسكرية المباشرة", "الاستسلام والتراجع", "الاعتماد على القبائل الأخرى فقط"],
+      "correct": "الصبر، الحكمة، التخطيط، الهجرة"
+    },
+    {
+      "q": "كيف أعد النبي (ص) خطة الهجرة؟",
+      "options": ["بالتخطيط الدقيق والسرية التامة", "بالإعلان العلني", "بدون تخطيط", "باعتماد على الحظ"],
+      "correct": "بالتخطيط الدقيق والسرية التامة"
+    },
+    {
+      "q": "ما هو تأثير هجرة النبي (ص) على تاريخ العالم؟",
+      "options": ["بداية التاريخ الإسلامي وتأسيس دولة", "نهاية الدعوة الإسلامية", "بداية العصر الجاهلي", "نهاية مكة"],
+      "correct": "بداية التاريخ الإسلامي وتأسيس دولة"
+    },
+    {
+      "q": "كيف حفظت العناية الإلهية النبي (ص) أثناء الهجرة؟",
+      "options": ["بإخفائه في الغار ونسج العنكبوت", "بجيش من الملائكة", "بهطول المطر", "بظلام الليل"],
+      "correct": "بإخفائه في الغار ونسج العنكبوت"
+    },
+    {
+      "q": "ما هي أهمية اختيار النبي (ص) لأبي بكر رفيقاً في الهجرة؟",
+      "options": ["لصدقه وإيمانه وثباته", "لقوته البدنية", "لغنى أبي بكر", "لقرابته من النبي"],
+      "correct": "لصدقه وإيمانه وثباته"
+    },
+    {
+      "q": "كيف مثلت الهجرة انتصاراً للإرادة والإيمان؟",
+      "options": ["بالتغلب على الصعاب بالصبر والإيمان", "بالهروب من المشاكل", "بالاعتماد على القوة فقط", "بالصدفة"],
+      "correct": "بالتغلب على الصعاب بالصبر والإيمان"
+    },
+    {
+      "q": "ما هي الدروس المستفادة من حياة النبي (ص) في مكة؟",
+      "options": ["الصبر، الثبات، الحكمة، التخطيط", "الاستسلام للظروف", "الاعتماد على الآخرين", "التسرع والاندفاع"],
+      "correct": "الصبر، الثبات، الحكمة، التخطيط"
+    },
+    {
+      "q": "كيف شكلت حياة النبي (ص) نموذجاً للقدوة الحسنة؟",
+      "options": ["بالصدق، الأمانة، العدل، الرحمة", "بالقسوة والغلظة", "بالتكبر والتعالي", "بالتواكل"],
+      "correct": "بالصدق، الأمانة، العدل، الرحمة"
+    },
+    {
+      "q": "ما هي رسالة النبي (ص) العالمية من خلال سيرته في مكة؟",
+      "options": ["الرحمة للعالمين والعدل والمساواة", "الانغلاق والقبلية", "العدوانية", "التمييز العنصري"],
+      "correct": "الرحمة للعالمين والعدل والمساواة"
+    },
+    {
+      "q": "كيف يمكن الاقتداء بسيرة النبي (ص) في حياتنا المعاصرة؟",
+      "options": ["بالصدق، الأمانة، الصبر، العدل", "بالتنافس المادي", "بالأنانية", "بالتقليد الأعمى"],
+      "correct": "بالصدق، الأمانة، الصبر، العدل"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل الخامس
+                // بداية أسئلة الفصل السادس
+                {
+                    id: 6,
+                     "silver": [
+    {
+      "q": "أين تقع يثرب بالنسبة لشبه الجزيرة العربية؟",
+      "options": ["شمالي جزيرة العرب", "جنوبي جزيرة العرب", "شرقي جزيرة العرب", "غربي جزيرة العرب"],
+      "correct": "شمالي جزيرة العرب"
+    },
+    {
+      "q": "كم يبعد موقع يثرب عن مكة المكرمة؟",
+      "options": ["100 ميل", "200 ميل", "300 ميل", "400 ميل"],
+      "correct": "300 ميل"
+    },
+    {
+      "q": "ما هي التسمية التي أطلقها الرسول (ص) على المدينة بدلاً من يثرب؟",
+      "options": ["المدينة المنورة", "طيبة", "الدار", "القصوى"],
+      "correct": "طيبة"
+    },
+    {
+      "q": "من أول من سكن يثرب؟",
+      "options": ["العماليق", "الأوس والخزرج", "اليهود", "قبائل قيس"],
+      "correct": "العماليق"
+    },
+    {
+      "q": "ماذا يعني اسم يثرب حسب بعض التفسيرات؟",
+      "options": ["الخصوبة", "الفساد أو المؤاخذة", "الواحة", "التجارة"],
+      "correct": "الفساد أو المؤاخذة"
+    },
+    {
+      "q": "من هم سكان يثرب الأصليون قبل الإسلام؟",
+      "options": ["العماليق ثم اليهود", "الأوس والخزرج فقط", "قبائل قيس فقط", "مزيج من جميع القبائل"],
+      "correct": "العماليق ثم اليهود"
+    },
+    {
+      "q": "ما سبب قدوم قبائل الأوس والخزرج إلى يثرب؟",
+      "options": ["انهيار سد مأرب", "الجفاف في موطنهم", "الحروب القبلية", "طلباً للتجارة"],
+      "correct": "انهيار سد مأرب"
+    },
+    {
+      "q": "بماذا كان يسمى أهل الأوس والخزرج؟",
+      "options": ["أبناء قيلة", "أبناء عدنان", "أبناء قحطان", "أبناء إسماعيل"],
+      "correct": "أبناء قيلة"
+    },
+    {
+      "q": "ما هو اسم الحرب التي حدثت بين الأوس والخزرج قبل الهجرة بسنوات؟",
+      "options": ["يوم السرارة", "يوم بعاث", "يوم حنين", "يوم الخندق"],
+      "correct": "يوم بعاث"
+    },
+    {
+      "q": "لماذا سميت المدينة بالمدينة المنورة؟",
+      "options": ["لأنها كانت مليئة بالنور", "لأن الرسول (ص) هاجر إليها وجمع أهلها", "لأنها غنية بالذهب", "لأنها كانت عاصمة الدولة"],
+      "correct": "لأن الرسول (ص) هاجر إليها وجمع أهلها"
+    },
+    {
+      "q": "ما الذي منح أهمية لموقع يثرب الجغرافي؟",
+      "options": ["وقوعها على طريق القوافل بين اليمن والشام", "قربها من البحر الأبيض المتوسط", "بعدها عن مناطق الصراع", "وجود الجبال الشاهقة حولها"],
+      "correct": "وقوعها على طريق القوافل بين اليمن والشام"
+    },
+    {
+      "q": "ماذا كان ينتظر المسلمون في المدينة؟",
+      "options": ["وصول رسول الله (ص) مهاجراً", "وصول قافلة تجارية", "هطول الأمطار", "انتصار في معركة"],
+      "correct": "وصول رسول الله (ص) مهاجراً"
+    },
+    {
+      "q": "ما هو أول عمل قام به الرسول (ص) عند وصوله إلى المدينة؟",
+      "options": ["بناء المسجد النبوي", "عقد المؤاخاة", "كتابة الوثيقة", "تجهيز الجيش"],
+      "correct": "بناء المسجد النبوي"
+    },
+    {
+      "q": "ماذا كانت قبلة المسلمين الأولى عند بناء المسجد؟",
+      "options": ["بيت المقدس", "الكعبة", "جبل أحد", "غير محدد"],
+      "correct": "بيت المقدس"
+    },
+    {
+      "q": "بماذا بني المسجد النبوي أولاً؟",
+      "options": ["بالحجارة واللبن", "بالرخام والذهب", "بالطوب والإسمنت", "بالخشب فقط"],
+      "correct": "بالحجارة واللبن"
+    },
+    {
+      "q": "من كانوا الأعمدة في المسجد النبوي؟",
+      "options": ["جذوع النخل", "أعمدة حجرية", "أعمدة رخامية", "أعمدة معدنية"],
+      "correct": "جذوع النخل"
+    },
+    {
+      "q": "ماذا كان سقف المسجد النبوي؟",
+      "options": ["الجريد", "الرخام", "القرميد", "الحديد"],
+      "correct": "الجريد"
+    },
+    {
+      "q": "ماذا كان فراش المسجد النبوي؟",
+      "options": ["الرمال والحصباء", "السجاد الفاخر", "الحصير", "الرخام"],
+      "correct": "الرمال والحصباء"
+    },
+    {
+      "q": "ما هي الوظائف التي مثلها المسجد النبوي؟",
+      "options": ["ساحة للعبادة ومدرسة ومجمع للمسلمين", "مكان للسكن فقط", "سوق للتبضع", "قلعة للدفاع"],
+      "correct": "ساحة للعبادة ومدرسة ومجمع للمسلمين"
+    },
+    {
+      "q": "ما هو العمل الثاني الذي قام به الرسول (ص) في المدينة؟",
+      "options": ["المؤاخاة بين المهاجرين والأنصار", "الغزوات", "فرض الزكاة", "تحويل القبلة"],
+      "correct": "المؤاخاة بين المهاجرين والأنصار"
+    },
+    {
+      "q": "ما هي الرابطة التي أذابت العصبيات الجاهلية حسب قوله تعالى؟",
+      "options": ["رابطة الدين (الإسلام)", "رابطة الدم", "رابطة القبيلة", "رابطة المصالح"],
+      "correct": "رابطة الدين (الإسلام)"
+    },
+    {
+      "q": "كم استمر العمل بمبدأ المؤاخاة من الناحية الاقتصادية؟",
+      "options": ["قرابة السنتين", "خمس سنوات", "عشر سنوات", "لم ينته أبداً"],
+      "correct": "قرابة السنتين"
+    },
+    {
+      "q": "ما هو اسم الوثيقة التي عقدها الرسول (ص) مع سكان المدينة؟",
+      "options": ["وثيقة المدينة", "عهد المدينة", "دستور المدينة", "ميثاق المدينة"],
+      "correct": "وثيقة المدينة"
+    },
+    {
+      "q": "ما كان الهدف الرئيسي من وثيقة المدينة؟",
+      "options": ["نشر السكينة والأمن وكفالة حرية الدين", "طرد اليهود", "تأسيس جيش قوي", "جمع الضرائب"],
+      "correct": "نشر السكينة والأمن وكفالة حرية الدين"
+    },
+    {
+      "q": "من كانت بيد السلطة في المدينة حسب الوثيقة؟",
+      "options": ["الرسول (ص)", "زعماء القبائل", "مجلس الشورى", "اليهود"],
+      "correct": "الرسول (ص)"
+    },
+    {
+      "q": "ما هو الشرط على جميع سكان المدينة؟",
+      "options": ["المشاركة في الدفاع عن المدينة إذا تعرضت للعدوان", "دفع الجزية", "اعتناق الإسلام", "الهجرة منها"],
+      "correct": "المشاركة في الدفاع عن المدينة إذا تعرضت للعدوان"
+    },
+    {
+      "q": "ماذا كان حق من التزم بالوثيقة من غير المسلمين؟",
+      "options": ["له الحقوق التي يتمتع بها المسلمون", "أن يطرد من المدينة", "أن يدفع جزية كبيرة", "أن يعتنق الإسلام"],
+      "correct": "له الحقوق التي يتمتع بها المسلمون"
+    },
+    {
+      "q": "ما هو المبدأ الذي تبنته الوثيقة في التعامل مع الآخرين؟",
+      "options": ["الحوار والتعايش السلمي", "الإجبار على الإسلام", "العزلة والانطواء", "الطرد والنفي"],
+      "correct": "الحوار والتعايش السلمي"
+    },
+    {
+      "q": "ما هو أول حكم ديني فرض في المدينة؟",
+      "options": ["تحويل القبلة", "الصيام", "الزكاة", "الجهاد"],
+      "correct": "تحويل القبلة"
+    },
+    {
+      "q": "إلى أين تم تحويل القبلة؟",
+      "options": ["من بيت المقدس إلى مكة", "من مكة إلى بيت المقدس", "من المدينة إلى مكة", "من مكة إلى المدينة"],
+      "correct": "من بيت المقدس إلى مكة"
+    },
+    {
+      "q": "في أي سورة ورد الأمر بتحويل القبلة؟",
+      "options": ["سورة البقرة", "سورة آل عمران", "سورة النساء", "سورة المائدة"],
+      "correct": "سورة البقرة"
+    },
+    {
+      "q": "ما هو الشهر الذي فرض صيامه؟",
+      "options": ["شهر رمضان", "شهر شوال", "شهر ذو الحجة", "شهر محرم"],
+      "correct": "شهر رمضان"
+    },
+    {
+      "q": "ماذا يجب على المسلمين بعد انتهاء شهر رمضان؟",
+      "options": ["إخراج زكاة الفطرة وأداء صلاة العيد", "الحج فوراً", "الصيام ستة أيام", "الاعتكاف في المسجد"],
+      "correct": "إخراج زكاة الفطرة وأداء صلاة العيد"
+    }
+  ],
+  "gold": [
+    {
+      "q": "ما هو سبب تسمية غزوة بدر بيوم الفرقان؟",
+      "options": ["لأنه فرق الله بين الحق والباطل", "لأنها حدثت في شهر رمضان", "لأنها أول غزوة", "لأنها كانت في بدر"],
+      "correct": "لأنه فرق الله بين الحق والباطل"
+    },
+    {
+      "q": "في أي عام حدثت غزوة بدر؟",
+      "options": ["2 هـ", "3 هـ", "4 هـ", "5 هـ"],
+      "correct": "2 هـ"
+    },
+    {
+      "q": "ما هو سبب غزوة بدر؟",
+      "options": ["اعتراض قافلة قريش واستعادة أموال المسلمين", "الدفاع عن المدينة", "قتال اليهود", "فتح مكة"],
+      "correct": "اعتراض قافلة قريش واستعادة أموال المسلمين"
+    },
+    {
+      "q": "من كان قائد قافلة قريش؟",
+      "options": ["أبو سفيان بن حرب", "أبو جهل", "خالد بن الوليد", "عتبة بن ربيعة"],
+      "correct": "أبو سفيان بن حرب"
+    },
+    {
+      "q": "كم كان عدد المسلمين في غزوة بدر؟",
+      "options": ["حوالي 314", "حوالي 1000", "حوالي 700", "حوالي 3000"],
+      "correct": "حوالي 314"
+    },
+    {
+      "q": "ماذا عرض الرسول (ص) على أسرى بدر الذين يعرفون القراءة والكتابة؟",
+      "options": ["تعليم المسلمين مقابل الإفراج عنهم", "دفع الفدية", "الاعتناق الإسلام", "العمل في المدينة"],
+      "correct": "تعليم المسلمين مقابل الإفراج عنهم"
+    },
+    {
+      "q": "في أي عام حدثت غزوة أحد؟",
+      "options": ["3 هـ", "2 هـ", "4 هـ", "5 هـ"],
+      "correct": "3 هـ"
+    },
+    {
+      "q": "ما هو سبب غزوة أحد؟",
+      "options": ["رغبة قريش في الثأر لهزيمتهم في بدر", "هجوم المسلمين على مكة", "خيانة اليهود", "قتال الروم"],
+      "correct": "رغبة قريش في الثأر لهزيمتهم في بدر"
+    },
+    {
+      "q": "كم كان عدد جيش المشركين في أحد؟",
+      "options": ["3000 مقاتل", "1000 مقاتل", "10000 مقاتل", "500 مقاتل"],
+      "correct": "3000 مقاتل"
+    },
+    {
+      "q": "كم كان عدد جيش المسلمين في أحد؟",
+      "options": ["حوالي 700 مقاتل", "حوالي 1000 مقاتل", "حوالي 300 مقاتل", "حوالي 5000 مقاتل"],
+      "correct": "حوالي 700 مقاتل"
+    },
+    {
+      "q": "لماذا انهزم المسلمون في غزوة أحد بعد أن كان النصر حليفهم؟",
+      "options": ["نزول الرماة من مواقعهم طمعاً في المغانم", "قلة عدد المسلمين", "شدة هجوم المشركين", "خيانة بعض المسلمين"],
+      "correct": "نزول الرماة من مواقعهم طمعاً في المغانم"
+    },
+    {
+      "q": "من الذي استغل نزول الرماة وهاجم المسلمين من الخلف؟",
+      "options": ["خالد بن الوليد", "أبو سفيان", "أبو جهل", "عمرو بن العاص"],
+      "correct": "خالد بن الوليد"
+    },
+    {
+      "q": "كم عدد شهداء غزوة أحد؟",
+      "options": ["70 شهيداً", "10 شهداء", "100 شهيد", "314 شهيد"],
+      "correct": "70 شهيداً"
+    },
+    {
+      "q": "من هو عم الرسول (ص) الذي استشهد في أحد؟",
+      "options": ["حمزة بن عبد المطلب", "أبو طالب", "العباس بن عبد المطلب", "أبو لهب"],
+      "correct": "حمزة بن عبد المطلب"
+    },
+    {
+      "q": "ما هو اسم الغزوة التي تسمى أيضاً غزوة الأحزاب؟",
+      "options": ["غزوة الخندق", "غزوة أحد", "غزوة بدر", "غزوة تبوك"],
+      "correct": "غزوة الخندق"
+    },
+    {
+      "q": "في أي عام حدثت غزوة الخندق؟",
+      "options": ["5 هـ", "3 هـ", "4 هـ", "6 هـ"],
+      "correct": "5 هـ"
+    },
+    {
+      "q": "ما هو سبب غزوة الخندق؟",
+      "options": ["تحالف قريش مع القبائل لمحاصرة المدينة", "هجوم المسلمين على مكة", "خيانة بني قريظة", "قتال الروم"],
+      "correct": "تحالف قريش مع القبائل لمحاصرة المدينة"
+    },
+    {
+      "q": "كم كان عدد جيش الأحزاب؟",
+      "options": ["10000 مقاتل", "3000 مقاتل", "5000 مقاتل", "1000 مقاتل"],
+      "correct": "10000 مقاتل"
+    },
+    {
+      "q": "من الذي أشار على الرسول (ص) بحفر الخندق؟",
+      "options": ["سلمان المحمدي (رض)", "أبو بكر الصديق", "عمر بن الخطاب", "علي بن أبي طالب"],
+      "correct": "سلمان المحمدي (رض)"
+    },
+    {
+      "q": "كم استمر حصار المدينة في غزوة الخندق؟",
+      "options": ["قرابة الشهر", "أسبوع واحد", "ثلاثة أيام", "أربعين يوماً"],
+      "correct": "قرابة الشهر"
+    },
+    {
+      "q": "كيف انتهت غزوة الخندق؟",
+      "options": ["بعث الله ريحاً عاصفة فرقت جيش الأحزاب", "بانتصار المسلمين بعد قتال شرس", "بهزيمة المسلمين", "بصلح بين الطرفين"],
+      "correct": "بعث الله ريحاً عاصفة فرقت جيش الأحزاب"
+    },
+    {
+      "q": "من هي القبيلة اليهودية التي نقضت العهد في غزوة الخندق؟",
+      "options": ["بني قريظة", "بني قينقاع", "بني النضير", "يهود خيبر"],
+      "correct": "بني قريظة"
+    },
+    {
+      "q": "ما هو مصير بني قريظة بعد غزوة الخندق؟",
+      "options": ["تم إخراجهم من المدينة", "أُعيد العهد معهم", "اعتنقوا الإسلام", "قتل جميع رجالهم"],
+      "correct": "تم إخراجهم من المدينة"
+    },
+    {
+      "q": "في أي عام حدث صلح الحديبية؟",
+      "options": ["6 هـ", "5 هـ", "7 هـ", "8 هـ"],
+      "correct": "6 هـ"
+    },
+    {
+      "q": "ما هو سبب خروج الرسول (ص) إلى الحديبية؟",
+      "options": ["أداء العمرة", "قتال قريش", "مقابلة الوفود", "زيارة الأقارب"],
+      "correct": "أداء العمرة"
+    },
+    {
+      "q": "من أرسله الرسول (ص) للتفاوض مع قريش في الحديبية؟",
+      "options": ["عثمان بن عفان (رض)", "علي بن أبي طالب (ع)", "أبو بكر الصديق", "عمر بن الخطاب"],
+      "correct": "عثمان بن عفان (رض)"
+    },
+    {
+      "q": "كم كانت مدة الهدنة في صلح الحديبية؟",
+      "options": ["10 سنوات", "5 سنوات", "3 سنوات", "سنة واحدة"],
+      "correct": "10 سنوات"
+    },
+    {
+      "q": "ما هو البند الذي اعتبره المسلمون مجحفاً في صلح الحديبية؟",
+      "options": ["رد من يأتي محمداً من قريش", "عدم دخول مكة ذلك العام", "مدة الهدنة", "عدم قتال بعضهم بعضاً"],
+      "correct": "رد من يأتي محمداً من قريش"
+    },
+    {
+      "q": "في أي سورة ورد ذكر صلح الحديبية؟",
+      "options": ["سورة الفتح", "سورة البقرة", "سورة آل عمران", "سورة الأنفال"],
+      "correct": "سورة الفتح"
+    },
+    {
+      "q": "ما هي النتيجة الإيجابية لصلح الحديبية؟",
+      "options": ["انتشار الدعوة الإسلامية وازدياد عدد المسلمين", "هزيمة المسلمين", "ضعف الإسلام", "انتصار قريش"],
+      "correct": "انتشار الدعوة الإسلامية وازدياد عدد المسلمين"
+    },
+    {
+      "q": "في أي عام حدثت غزوة خيبر؟",
+      "options": ["7 هـ", "6 هـ", "8 هـ", "9 هـ"],
+      "correct": "7 هـ"
+    },
+    {
+      "q": "ما هو سبب غزوة خيبر؟",
+      "options": ["تآمر يهود خيبر وتحريضهم ضد المسلمين", "رغبة المسلمين في الغنائم", "قتال الروم", "فتح مكة"],
+      "correct": "تآمر يهود خيبر وتحريضهم ضد المسلمين"
+    },
+    {
+      "q": "من هو قائد يهود خيبر؟",
+      "options": ["مرحب", "كعب بن الأشرف", "حيي بن أخطب", "سلام بن أبي الحقيق"],
+      "correct": "مرحب"
+    }
+  ],
+  "diamond": [
+    {
+      "q": "من هو الصحابي الذي أعطاه الرسول (ص) الراية في غزوة خيبر وقال سأعطي الراية رجلاً يحب الله ورسوله؟",
+      "options": ["علي بن أبي طالب (ع)", "أبو بكر الصديق", "عمر بن الخطاب", "خالد بن الوليد"],
+      "correct": "علي بن أبي طالب (ع)"
+    },
+    {
+      "q": "كيف عامل الرسول (ص) يهود خيبر بعد انتصاره عليهم؟",
+      "options": ["صالحهم على النصف من ناتج محصولهم", "طردهم جميعاً", "قتل رجالهم", "استعبدهم"],
+      "correct": "صالحهم على النصف من ناتج محصولهم"
+    },
+    {
+      "q": "ما هو سبب غزوة مؤتة؟",
+      "options": ["قتل مبعوث الرسول (ص) إلى الشام", "هجوم الروم على المدينة", "خيانة بعض القبائل", "رغبة في التوسع"],
+      "correct": "قتل مبعوث الرسول (ص) إلى الشام"
+    },
+    {
+      "q": "في أي عام حدثت غزوة مؤتة؟",
+      "options": ["8 هـ", "7 هـ", "9 هـ", "10 هـ"],
+      "correct": "8 هـ"
+    },
+    {
+      "q": "كم كان عدد جيش الروم في مؤتة؟",
+      "options": ["100000 مقاتل", "10000 مقاتل", "5000 مقاتل", "3000 مقاتل"],
+      "correct": "100000 مقاتل"
+    },
+    {
+      "q": "من هم القادة الثلاثة الذين استشهدوا في مؤتة؟",
+      "options": ["جعفر بن أبي طالب، زيد بن حارثة، عبد الله بن رواحة", "حمزة، مصعب، عبيدة", "أبو بكر، عمر، عثمان", "خالد، سعد، سعيد"],
+      "correct": "جعفر بن أبي طالب، زيد بن حارثة، عبد الله بن رواحة"
+    },
+    {
+      "q": "من الذي تولى قيادة الجيش بعد استشهاد القادة في مؤتة؟",
+      "options": ["خالد بن الوليد", "علي بن أبي طالب", "أبو عبيدة بن الجراح", "سعد بن أبي وقاص"],
+      "correct": "خالد بن الوليد"
+    },
+    {
+      "q": "ما هو سبب فتح مكة؟",
+      "options": ["نقض قريش لصلح الحديبية بمساعدتهم لقبيلة كنانة", "رغبة المسلمين في العودة إلى مكة", "هجوم قريش على المدينة", "وفاة أبي سفيان"],
+      "correct": "نقض قريش لصلح الحديبية بمساعدتهم لقبيلة كنانة"
+    },
+    {
+      "q": "في أي عام تم فتح مكة؟",
+      "options": ["8 هـ", "7 هـ", "9 هـ", "10 هـ"],
+      "correct": "8 هـ"
+    },
+    {
+      "q": "كم كان عدد جيش المسلمين في فتح مكة؟",
+      "options": ["10000 مقاتل", "3000 مقاتل", "5000 مقاتل", "1000 مقاتل"],
+      "correct": "10000 مقاتل"
+    },
+    {
+      "q": "كيف دخل المسلمون مكة؟",
+      "options": ["دخلوها بطريقة سلمية", "بعد قتال شرس", "بعد حصار طويل", "بمفاوضات سرية"],
+      "correct": "دخلوها بطريقة سلمية"
+    },
+    {
+      "q": "ماذا فعل الرسول (ص) عند دخوله مكة؟",
+      "options": ["طاف حول الكعبة وحطم الأصنام", "بدأ بالقتال فوراً", "جلس في المسجد الحرام", "تقابل مع زعماء قريش"],
+      "correct": "طاف حول الكعبة وحطم الأصنام"
+    },
+    {
+      "q": "ماذا قال الرسول (ص) لقريش بعد فتح مكة؟",
+      "options": ["لا تثريب عليكم اليوم اذهبوا فأنتم الطلقاء", "ستعاقبون على ما فعلتم", "اعتنقوا الإسلام أو القتل", "اخرجوا من مكة"],
+      "correct": "لا تثريب عليكم اليوم اذهبوا فأنتم الطلقاء"
+    },
+    {
+      "q": "من الذي أمره الرسول (ص) بالأذان على الكعبة بعد الفتح؟",
+      "options": ["بلال بن رباح", "علي بن أبي طالب", "أبو بكر الصديق", "عمر بن الخطاب"],
+      "correct": "بلال بن رباح"
+    },
+    {
+      "q": "ما هو سبب غزوة حنين؟",
+      "options": ["تجمع قبيلتي هوازن وثقيف لمقاتلة المسلمين بعد فتح مكة", "هجوم على القوافل", "خيانة بعض المسلمين", "رغبة في الغنائم"],
+      "correct": "تجمع قبيلتي هوازن وثقيف لمقاتلة المسلمين بعد فتح مكة"
+    },
+    {
+      "q": "في أي عام حدثت غزوة حنين؟",
+      "options": ["8 هـ", "7 هـ", "9 هـ", "10 هـ"],
+      "correct": "8 هـ"
+    },
+    {
+      "q": "كم كان عدد جيش المسلمين في حنين؟",
+      "options": ["12000 مقاتل", "3000 مقاتل", "5000 مقاتل", "10000 مقاتل"],
+      "correct": "12000 مقاتل"
+    },
+    {
+      "q": "لماذا انهزم المسلمون في بداية غزوة حنين؟",
+      "options": ["الغرور بكثرة عددهم", "قلة العدة", "شدة هجوم العدو", "خيانة بعض الجنود"],
+      "correct": "الغرور بكثرة عددهم"
+    },
+    {
+      "q": "كيف تحولت الهزيمة إلى نصر في حنين؟",
+      "options": ["بثبات الرسول (ص) وثلة من أصحابه", "بهجوم مفاجئ من الخلف", "بوصول الإمدادات", "بهروب العدو"],
+      "correct": "بثبات الرسول (ص) وثلة من أصحابه"
+    },
+    {
+      "q": "ما هو سبب غزوة تبوك؟",
+      "options": ["استعداد الروم لغزو المناطق الشمالية", "هجوم على القبائل المسلمة", "خيانة اليهود", "رغبة في التوسع"],
+      "correct": "استعداد الروم لغزو المناطق الشمالية"
+    },
+    {
+      "q": "في أي عام حدثت غزوة تبوك؟",
+      "options": ["9 هـ", "8 هـ", "10 هـ", "11 هـ"],
+      "correct": "9 هـ"
+    },
+    {
+      "q": "كم كان عدد جيش المسلمين في تبوك؟",
+      "options": ["30000 مقاتل", "10000 مقاتل", "5000 مقاتل", "1000 مقاتل"],
+      "correct": "30000 مقاتل"
+    },
+    {
+      "q": "من استخلفه الرسول (ص) على المدينة في غزوة تبوك؟",
+      "options": ["علي بن أبي طالب (ع)", "أبو بكر الصديق", "عمر بن الخطاب", "عثمان بن عفان"],
+      "correct": "علي بن أبي طالب (ع)"
+    },
+    {
+      "q": "ماذا قال الرسول (ص) لعلي (ع) عندما أراد الخروج إلى تبوك؟",
+      "options": ["أما ترضى أن تكون مني بمنزلة هارون من موسى", "أنت خليفتي في أهل بيتي", "إذهب للقتال", "ابق للدعوة"],
+      "correct": "أما ترضى أن تكون مني بمنزلة هارون من موسى"
+    },
+    {
+      "q": "ماذا حدث عندما وصل جيش المسلمين إلى تبوك؟",
+      "options": ["تراجعت جيوش الروم وعاد المسلمون دون قتال", "حدثت معركة كبيرة", "تم الصلح", "حاصروا الحصن"],
+      "correct": "تراجعت جيوش الروم وعاد المسلمون دون قتال"
+    },
+    {
+      "q": "في أي عام كانت حجة الوداع؟",
+      "options": ["10 هـ", "9 هـ", "8 هـ", "11 هـ"],
+      "correct": "10 هـ"
+    },
+    {
+      "q": "لماذا سميت حجة الوداع بهذا الاسم؟",
+      "options": ["لأن الرسول (ص) ودع الناس فيها ولم يحج بعدها", "لأنها آخر حجة في الإسلام", "لأن الناس ودعوا بعضهم", "لأنها كانت حجة طويلة"],
+      "correct": "لأن الرسول (ص) ودع الناس فيها ولم يحج بعدها"
+    },
+    {
+      "q": "كم كان عدد المسلمين في حجة الوداع؟",
+      "options": ["أكثر من 100000", "حوالي 10000", "حوالي 50000", "حوالي 20000"],
+      "correct": "أكثر من 100000"
+    },
+    {
+      "q": "أين ألقى الرسول (ص) خطبة الوداع؟",
+      "options": ["في عرفة", "في منى", "عند الكعبة", "في المدينة"],
+      "correct": "في عرفة"
+    },
+    {
+      "q": "ما هي المبادئ التي أكدتها خطبة الوداع؟",
+      "options": ["حرمة الدماء والأموال، إلغاء الربا، المساواة", "فرض الجهاد، جمع الزكاة", "بناء المساجد، الدعوة", "التجارة، الزراعة"],
+      "correct": "حرمة الدماء والأموال، إلغاء الربا، المساواة"
+    },
+    {
+      "q": "متى توفي الرسول (ص)؟",
+      "options": ["سنة 11 هـ", "سنة 10 هـ", "سنة 12 هـ", "سنة 9 هـ"],
+      "correct": "سنة 11 هـ"
+    },
+    {
+      "q": "ما هو آخر غزوة غزاها الرسول (ص)؟",
+      "options": ["غزوة تبوك", "غزوة حنين", "غزوة مؤتة", "فتح مكة"],
+      "correct": "غزوة تبوك"
+    },
+    {
+      "q": "ما هو الإرث الذي تركه الرسول (ص)؟",
+      "options": ["بلّغ رسالة ربه ونشر الإسلام", "مملكة واسعة", "كنوزاً ذهبية", "جيشاً قوياً"],
+      "correct": "بلّغ رسالة ربه ونشر الإسلام"
+    }
+  ]
+},
+                // نهاية أسئلة الفصل السادس
+                // بداية أسئلة الفصل السابع
+                {
+                    id: 7,
+                    silver: [
+                        { q: "ما هو أكبر صحراء حارة في العالم؟", options: ["صحراء غوبي", "الصحراء الكبرى", "صحراء أتاكاما", "صحراء موهافي"], correct: "الصحراء الكبرى" }
+                    ],
+                    gold: [
+                        { q: "ما هي عاصمة روسيا؟", options: ["كييف", "سان بطرسبرج", "موسكو", "فارنا"], correct: "موسكو" }
+                    ],
+                    diamond: [
+                        { q: "من هو أول رئيس للولايات المتحدة الأمريكية؟", options: ["توماس جيفرسون", "جورج واشنطن", "أبراهام لينكولن", "جون آدامز"], correct: "جورج واشنطن" }
+                    ]
+                },
+                // نهاية أسئلة الفصل السابع
+                // بداية أسئلة الفصل الثامن
+                {
+                    id: 8,
+                    silver: [
+                        { q: "ما هو أكبر محيط في العالم؟", options: ["المحيط الهندي", "المحيط الأطلسي", "المحيط الهادئ", "المحيط المتجمد الجنوبي"], correct: "المحيط الهادئ" }
+                    ],
+                    gold: [
+                        { q: "ما هو أكبر حيوان بري على وجه الأرض؟", options: ["الفيل الأفريقي", "الزرافة", "وحيد القرن", "الدب البني"], correct: "الفيل الأفريقي" }
+                    ],
+                    diamond: [
+                        { q: "من هو مؤلف رواية 'البؤساء'؟", options: ["فيكتور هوغو", "تشارلز ديكنز", "ليو تولستوي", "ويليام شكسبير"], correct: "فيكتور هوغو" }
+                    ]
+                },
+                // نهاية أسئلة الفصل الثامن
+                // بداية أسئلة الفصل التاسع
+                {
+                    id: 9,
+                    silver: [
+                        { q: "ما هي عاصمة البرازيل؟", options: ["ريو دي جانيرو", "ساو باولو", "برازيليا", "ليما"], correct: "برازيليا" }
+                    ],
+                    gold: [
+                        { q: "ما هو العنصر الكيميائي الذي يرمز له بالرمز Au؟", options: ["الفضة", "الذهب", "النحاس", "الحديد"], correct: "الذهب" }
+                    ],
+                    diamond: [
+                        { q: "ما هو الحيوان الذي يمكنه أن يعيش بدون رأس لأسابيع؟", options: ["الضفدع", "الصرصور", "السحلية", "النمل"], correct: "الصرصور" }
+                    ]
+                },
+                // نهاية أسئلة الفصل التاسع
+                // بداية أسئلة الفصل العاشر
+                {
+                    id: 10,
+                    silver: [
+                        { q: "ما هو أقرب نجم إلى الأرض بعد الشمس؟", options: ["الشعرى اليمانية", "ألفا سنتوري", "القوس", "الدبران"], correct: "ألفا سنتوري" }
+                    ],
+                    gold: [
+                        { q: "ما هي عاصمة اليونان؟", options: ["أثينا", "روما", "برلين", "فيينا"], correct: "أثينا" }
+                    ],
+                    diamond: [
+                        { q: "ما هي أكبر جزيرة في العالم؟", options: ["مدغشقر", "جرينلاند", "بورنيو", "نيو غينيا"], correct: "جرينلاند" }
+                    ]
+                }
+                // نهاية أسئلة الفصل العاشر
+            ];
+
+            let questions = {};
+
+            const playSound = (audioElement) => {
+                if (soundsEnabled) {
+                    audioElement.play();
+                }
+            };
+
+            const showMessageModal = (message) => {
+                modalMessage.textContent = message;
+                messageModal.style.display = "block";
+            };
+
+            window.hideMessageModal = () => {
+                messageModal.style.display = "none";
+            };
+
+            window.hideLifelineModal = () => {
+                lifelineModal.style.display = "none";
+            };
+            
+            const showRandomSurprise = (callback) => {
+                const availableIndices = surpriseContent.map((_, i) => i).filter(i => !usedSurpriseContentIndices.has(i));
+                if (availableIndices.length === 0) {
+                    usedSurpriseContentIndices.clear();
+                    availableIndices.push(...surpriseContent.map((_, i) => i));
+                }
+
+                const randomIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+                const selectedContent = surpriseContent[randomIndex];
+                usedSurpriseContentIndices.add(randomIndex);
+
+                surpriseContentEl.innerHTML = '';
+                if (selectedContent.type === 'image') {
+                    const img = document.createElement('img');
+                    img.src = selectedContent.image;
+                    img.alt = selectedContent.content;
+                    img.className = "rounded-lg mb-4 max-w-full h-auto";
+                    surpriseContentEl.appendChild(img);
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                } else if (selectedContent.type === 'story') {
+                    const h3 = document.createElement('h3');
+                    h3.textContent = selectedContent.title;
+                    h3.className = "text-2xl font-bold mb-2";
+                    surpriseContentEl.appendChild(h3);
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                }
+                else {
+                    const p = document.createElement('p');
+                    p.textContent = selectedContent.content;
+                    surpriseContentEl.appendChild(p);
+                }
+                
+                surpriseModal.style.display = "block";
+                window.hideSurpriseModal = () => {
+                    surpriseModal.style.display = "none";
+                    if (callback) {
+                        callback();
+                    }
+                };
+            };
+
+            soundToggleBtn.onclick = () => {
+                soundsEnabled = !soundsEnabled;
+                soundToggleBtn.textContent = soundsEnabled ? 'إيقاف الصوت' : 'تشغيل الصوت';
+                if (!soundsEnabled) {
+                    soundCorrect.pause();
+                    soundIncorrect.pause();
+                    soundTransition.pause();
+                }
+            };
+
+            const shuffleArray = (array) => {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            };
+
+            const getQuestionsForStage = () => {
+                const allQuestions = questions[currentStage];
+                const availableQuestions = allQuestions.filter((q, index) => !questionsUsed.has(currentStage + index));
+                
+                if (availableQuestions.length === 0) {
+                    questionsUsed = new Set();
+                    return shuffleArray(allQuestions).slice(0, stages[currentStage].questionsCount);
+                } else if (availableQuestions.length < stages[currentStage].questionsCount) {
+                    questionsUsed = new Set();
+                    return shuffleArray(allQuestions).slice(0, stages[currentStage].questionsCount);
+                }
+                
+                return shuffleArray(availableQuestions).slice(0, stages[currentStage].questionsCount);
+            };
+
+            window.startGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                if (questions.silver.length === 0 && questions.gold.length === 0 && questions.diamond.length === 0) {
+                    showMessageModal("لا توجد أسئلة لهذا الفصل. يرجى تحميل ملف JSON.");
+                    return;
+                }
+                currentStage = 'silver';
+                totalScore = 0;
+                wrongAttempts = 0;
+                questionsUsed = new Set();
+                showStageIntro();
+            };
+
+            window.startTrueFalseGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                
+                const allQuestions = [
+                    ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                    ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                    ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+                ];
+
+                if (allQuestions.length === 0) {
+                    showMessageModal("لا توجد أسئلة لهذا الفصل. يرجى تحميل ملف JSON.");
+                    return;
+                }
+                
+                trueFalseScore = 0;
+                trueFalseIndex = 0;
+                currentTrueFalseQuestions = [];
+                
+                allQuestions.forEach(q => {
+                    const isTrue = Math.random() < 0.5;
+                    let statement = q.q;
+                    let answer = isTrue;
+
+                    if (isTrue) {
+                        statement = q.q.includes("ما هي") || q.q.includes("ما هو") || q.q.includes("من هو") ? q.q.replace(/ما هي|ما هو|من هو/g, '') + " " + q.correct : q.q + " " + q.correct;
+                    } else {
+                        const wrongOptions = q.options.filter(opt => opt !== q.correct);
+                        if (wrongOptions.length > 0) {
+                            const wrongAnswer = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+                            statement = q.q.includes("ما هي") || q.q.includes("ما هو") || q.q.includes("من هو") ? q.q.replace(/ما هي|ما هو|من هو/g, '') + " " + wrongAnswer : q.q + " " + wrongAnswer;
+                        } else {
+                            statement = `هل ${q.q}؟ الجواب خطأ.`;
+                        }
+                    }
+
+                    currentTrueFalseQuestions.push({
+                        statement: statement,
+                        isCorrect: isTrue,
+                        originalQuestion: q
+                    });
+                });
+
+                shuffleArray(currentTrueFalseQuestions);
+                
+                generateTrueFalseQuestion();
+            };
+
+            window.startPuzzleGame = () => {
+                if (!currentChapterId) {
+                    showMessageModal("الرجاء اختيار فصل أولاً!");
+                    return;
+                }
+                
+                const allQuestions = [
+                    ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                    ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                    ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+                ];
+                
+                if (allQuestions.length < 3) {
+                    showMessageModal("يجب أن يحتوي الفصل على 3 أسئلة على الأقل لبدء هذه المسابقة.");
+                    return;
+                }
+                
+                puzzleLevel = 1;
+                puzzleQuestions = shuffleArray(allQuestions).slice(0, puzzleLevel);
+                puzzleScore = 0;
+                answeredQuestionIndices = new Set();
+                currentUsedButtons = [];
+                generatePuzzleGame();
+            };
+            
+            const getPuzzleAnswerLength = (answer) => {
+                if (!answer) return 0;
+                return answer.replace(/\s/g, '').length;
+            };
+            
+            const advancePuzzleLevel = () => {
+                puzzleLevel++;
+                if (puzzleLevel > 3) {
+                    showPuzzleScore();
+                } else {
+                    const allQuestions = [
+                        ...questions.silver,
+                        ...questions.gold,
+                        ...questions.diamond
+                    ];
+                    
+                    puzzleQuestions = shuffleArray(allQuestions).slice(0, puzzleLevel);
+                    answeredQuestionIndices = new Set();
+                    currentUsedButtons = [];
+                    generatePuzzleGame();
+                }
+            };
+
+
+            window.generatePuzzleGame = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center w-full p-8 puzzle-game-container">
+                        <div class="flex flex-col md:flex-row justify-between w-full mb-6">
+                            <div class="flex flex-col items-center justify-center space-y-2 mb-4 md:mb-0">
+                                <span class="text-xl font-bold text-gray-400">عدد حروف الجواب</span>
+                                <div id="answer-lengths" class="flex flex-col items-center space-y-2">
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end space-y-2">
+                                <span class="text-xl font-bold text-gray-400">الأسئلة</span>
+                                <div id="question-list" class="space-y-2 text-right">
+                                    ${puzzleQuestions.map((q, i) => `
+                                        <p class="text-lg text-white" id="q-${i}">
+                                            ${i + 1}. ${q.q}
+                                        </p>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex w-full mt-4 items-center justify-center space-x-4">
+                            <button id="check-btn" class="check-btn">تحقق</button>
+                            <input type="text" id="user-input" readonly placeholder="اكتب إجابتك هنا" class="puzzle-answer-box w-full max-w-lg">
+                        </div>
+
+                        <div class="flex w-full justify-center space-x-4 mt-2">
+                            <button id="undo-btn" class="btn-undo bg-gray-500 hover:bg-gray-600">تراجع</button>
+                            <button id="space-btn" class="space-btn">مسافة</button>
+                        </div>
+                        
+                        <div id="segments-container" class="segments-container">
+                        </div>
+
+                        <p id="message-area" class="text-red-400 mt-4 font-bold"></p>
+
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+
+                const segmentsContainer = document.getElementById('segments-container');
+                let allSegments = [];
+                puzzleQuestions.forEach(q => {
+                    const words = q.correct.split(' ');
+                    words.forEach(word => {
+                        allSegments.push(...generateRandomSegments(word));
+                    });
+                });
+                
+                shuffleArray(allSegments).forEach((segment, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'letter-btn';
+                    btn.textContent = segment;
+                    btn.dataset.index = index;
+                    segmentsContainer.appendChild(btn);
+                });
+
+                const userInput = document.getElementById('user-input');
+                const letterBtns = segmentsContainer.querySelectorAll('.letter-btn');
+
+                letterBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        userInput.value += btn.textContent;
+                        btn.classList.add('used');
+                        currentUsedButtons.push(btn);
+                    });
+                });
+
+                document.getElementById('check-btn').onclick = checkPuzzleAnswers;
+                document.getElementById('undo-btn').onclick = undoLastMove;
+                document.getElementById('space-btn').onclick = () => {
+                    userInput.value += ' ';
+                };
+                updatePuzzleUI();
+            };
+            
+            window.undoLastMove = () => {
+                if (currentUsedButtons.length > 0) {
+                    const lastUsed = currentUsedButtons.pop();
+                    const userInput = document.getElementById('user-input');
+                    userInput.value = userInput.value.slice(0, -lastUsed.textContent.length);
+                    lastUsed.classList.remove('used');
+                }
+            };
+
+            const resetPuzzleButtons = () => {
+                currentUsedButtons.forEach(btn => btn.classList.remove('used'));
+                currentUsedButtons = [];
+            };
+
+            const generateRandomSegments = (word) => {
+                if (!word) return [];
+                const segments = [];
+                let i = 0;
+                while (i < word.length) {
+                    const segmentLength = Math.min(Math.floor(Math.random() * 3) + 1, word.length - i);
+                    segments.push(word.substring(i, i + segmentLength));
+                    i += segmentLength;
+                }
+                return segments;
+            };
+
+            const updatePuzzleUI = () => {
+                const answerLengthsEl = document.getElementById('answer-lengths');
+                answerLengthsEl.innerHTML = '';
+                puzzleQuestions.forEach((q, i) => {
+                    const el = document.createElement('div');
+                    el.className = 'status-box';
+                    if (answeredQuestionIndices.has(i)) {
+                        el.textContent = "صح";
+                        el.classList.add('correct');
+                        el.classList.remove('incorrect');
+                    } else {
+                        el.textContent = getPuzzleAnswerLength(q.correct);
+                        el.classList.remove('correct');
+                        el.classList.remove('incorrect');
+                    }
+                    answerLengthsEl.appendChild(el);
+                });
+            };
+
+            const checkPuzzleAnswers = () => {
+                const userInput = document.getElementById('user-input');
+                const messageArea = document.getElementById('message-area');
+                
+                const trimmedInput = userInput.value.trim();
+                
+                let matchedIndex = -1;
+
+                puzzleQuestions.forEach((q, i) => {
+                    if (trimmedInput === q.correct && !answeredQuestionIndices.has(i)) {
+                        matchedIndex = i;
+                    }
+                });
+                
+                userInput.value = "";
+                
+                if (matchedIndex !== -1) {
+                    puzzleScore += 100;
+                    answeredQuestionIndices.add(matchedIndex);
+                    playSound(soundCorrect);
+                    messageArea.textContent = "إجابة صحيحة!";
+                    messageArea.className = "text-green-400 mt-4 font-bold";
+                    
+                    updatePuzzleUI();
+                    
+                    currentUsedButtons.forEach(btn => btn.classList.add('used'));
+                    currentUsedButtons = [];
+                    
+                    if (answeredQuestionIndices.size === puzzleQuestions.length) {
+                        showMessageModal("أحسنت! جميع الإجابات صحيحة! سيتم الانتقال للمرحلة التالية.");
+                        setTimeout(advancePuzzleLevel, 2000);
+                    }
+                } else {
+                    playSound(soundIncorrect);
+                    messageArea.textContent = "إجابة خاطئة. حاول مرة أخرى.";
+                    messageArea.className = "text-red-400 mt-4 font-bold";
+                    resetPuzzleButtons();
+                }
+            };
+            
+            window.showPuzzleScore = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                        <div class="stage-title">النتيجة النهائية</div>
+                        <p class="text-xl mt-4">مجموع نقاطك في وضع تركيب الكلمات: <span class="text-3xl font-bold text-yellow-400">${puzzleScore}</span></p>
+                        <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                    </div>
+                `;
+                app.className = `container stage-silver`;
+            };
+
+
+            window.generateTrueFalseQuestion = () => {
+                if (trueFalseIndex >= currentTrueFalseQuestions.length) {
+                    showTrueFalseScore();
+                    return;
+                }
+                
+                const q = currentTrueFalseQuestions[trueFalseIndex];
+                
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 w-full">
+                        <h1 class="text-2xl font-bold mb-4">صح أم خطأ</h1>
+                        <p class="text-lg text-gray-400 mb-2">السؤال ${trueFalseIndex + 1} من ${currentTrueFalseQuestions.length}</p>
+                        <div class="p-6 rounded-lg shadow-md w-full bg-gray-800 text-right mb-6">
+                            <p class="text-xl font-semibold text-white">${q.statement}</p>
+                        </div>
+                        <div class="flex justify-center w-full space-x-4">
+                            <button class="btn-start bg-green-600 hover:bg-green-700" onclick="handleTrueFalseAnswer(true)">صح</button>
+                            <button class="btn-start bg-red-600 hover:bg-red-700" onclick="handleTrueFalseAnswer(false)">خطأ</button>
+                        </div>
+                        <p class="text-xl mt-4">النقاط: ${trueFalseScore}</p>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+            };
+
+            window.handleTrueFalseAnswer = (userAnswer) => {
+                const q = currentTrueFalseQuestions[trueFalseIndex];
+                
+                const isCorrectAnswer = (userAnswer === q.isCorrect);
+
+                if (isCorrectAnswer) {
+                    trueFalseScore += 100;
+                    playSound(soundCorrect);
+                    showMessageModal("إجابة صحيحة! أحسنت.");
+                } else {
+                    playSound(soundIncorrect);
+                    showMessageModal("إجابة خاطئة. حاول مرة أخرى!");
+                }
+                
+                trueFalseIndex++;
+                setTimeout(() => {
+                    hideMessageModal();
+                    generateTrueFalseQuestion();
+                }, 1500);
+            };
+
+            window.showTrueFalseScore = () => {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                        <div class="stage-title">النتيجة النهائية</div>
+                        <p class="text-xl mt-4">مجموع نقاطك في وضع صح/خطأ: <span class="text-3xl font-bold text-yellow-400">${trueFalseScore}</span></p>
+                        <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                    </div>
+                `;
+                app.className = `container stage-silver`;
+            };
+
+            window.showStageIntro = () => {
+                playSound(soundTransition);
+                const stageData = stages[currentStage];
+                app.innerHTML = `
+                    <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg">
+                        <div class="stage-title intro-text-silver">${stageData.title}</div>
+                        <p class="text-lg text-center mt-4 intro-desc-silver">
+                            سيتم طرح ${stageData.questionsCount} أسئلة في هذه المرحلة. كل سؤال صحيح يضيف ${stageData.points} نقطة. لديك ${stageData.time} ثانية للإجابة.
+                        </p>
+                        <button class="btn-start mt-6" onclick="startCurrentStage()">ابدأ التحدي</button>
+                    </div>
+                `;
+                app.className = `container ${stageData.className}`;
+            };
+
+            window.startCurrentStage = () => {
+                currentQuestionSet = getQuestionsForStage();
+                let currentQuestionIndex = 0;
+
+                const displayQuestion = () => {
+                    if (currentQuestionIndex >= currentQuestionSet.length) {
+                        endStage();
+                        return;
+                    }
+
+                    const questionData = currentQuestionSet[currentQuestionIndex];
+                    const shuffledOptions = shuffleArray([...questionData.options]);
+                    
+                    app.innerHTML = `
+                        <div class="game-info">
+                            <span class="info-item">النقاط: ${totalScore}</span>
+                            <span class="info-item">السؤال ${currentQuestionIndex + 1} من ${currentQuestionSet.length}</span>
+                            <span class="info-item">محاولات خاطئة: ${wrongAttempts}/3</span>
+                        </div>
+                        <div id="timer" class="timer"></div>
+                        <div class="question-text">${questionData.q}</div>
+                        <div class="flex flex-col w-full space-y-4">
+                            ${shuffledOptions.map(option => `
+                                <button class="btn-option" data-answer="${option}">${option}</button>
+                            `).join('')}
+                        </div>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                `;
+                
+                const timerElement = document.getElementById('timer');
+                let timeLeft = stages[currentStage].time;
+                timerElement.textContent = `الوقت: ${timeLeft}`;
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerElement.textContent = `الوقت: ${timeLeft}`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        handleAnswer(null, questionData); 
+                    }
+                }, 1000);
+
+                document.querySelectorAll('.btn-option').forEach(button => {
+                    button.onclick = (event) => handleAnswer(event.target.dataset.answer, questionData);
+                });
+            };
+
+            const handleAnswer = (userAnswer, questionData) => {
+                clearInterval(timerInterval);
+                const isCorrect = userAnswer === questionData.correct;
+                const buttons = document.querySelectorAll('.btn-option');
+                
+                buttons.forEach(button => {
+                    if (button.dataset.answer === questionData.correct) {
+                        button.classList.add('correct');
+                    } else if (button.dataset.answer === userAnswer) {
+                        button.classList.add('incorrect');
+                    }
+                    button.disabled = true;
+                });
+                
+                if (isCorrect) {
+                    totalScore += stages[currentStage].points;
+                    playSound(soundCorrect);
+                } else {
+                    wrongAttempts++;
+                    playSound(soundIncorrect);
+                }
+                
+                if(wrongAttempts >= 3) {
+                    setTimeout(() => {
+                        showMessageModal('للأسف، لقد استنفدت عدد المحاولات المتاحة. سيتم إعادة اللعبة بأسئلة جديدة.');
+                        wrongAttempts = 0;
+                        setTimeout(startGame, 2000);
+                    }, 1000);
+                    return;
+                }
+
+                const questionIndex = questions[currentStage].findIndex(q => q.q === questionData.q);
+                questionsUsed.add(currentStage + questionIndex);
+
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < currentQuestionSet.length) {
+                        displayQuestion();
+                    } else {
+                        endStage();
+                    }
+                }, 2000);
+            };
+
+            window.endStage = () => {
+                const proceed = () => {
+                    if (currentStage === 'silver') {
+                        currentStage = 'gold';
+                        showStageIntro();
+                    } else if (currentStage === 'gold') {
+                        currentStage = 'diamond';
+                        showStageIntro();
+                    } else {
+                        showFinalScore();
+                    }
+                };
+                showRandomSurprise(proceed);
+            };
+
+            displayQuestion();
+        };
+
+        window.showFinalScore = () => {
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                    <div class="stage-title">النتيجة النهائية</div>
+                    <p class="text-xl mt-4">مجموع نقاطك هو: <span class="text-3xl font-bold text-yellow-400">${totalScore}</span></p>
+                    <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                </div>
+            `;
+            app.className = `container stage-silver`;
+        };
+
+        window.showChapterSelection = () => {
+            clearInterval(timerInterval);
+            currentChapterId = null;
+            app.innerHTML = `
+                <div class="flex flex-col items-center w-full p-8">
+                    <div class="flex items-center space-x-2 text-center mb-4">
+                        <span class="text-4xl" style="color:#FFD700;">★</span>
+                        <h1 class="text-4xl font-bold text-blue-500">الموسوعة التعليمية في اجتماعيات الثاني متوسط</h1>
+                        <span class="text-4xl" style="color:#FFD700;">★</span>
+                    </div>
+                    <h1 class="text-4xl font-bold mb-4">اختر فصلاً للعب</h1>
+                    <div class="chapter-grid">
+                        ${chapters.map(chapter => `
+                            <div class="chapter-card chapter-card-${chapter.id}" onclick="selectChapter(${chapter.id})">
+                                ${chapter.name}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            app.className = `container`;
+        };
+
+        window.selectChapter = (chapterId) => {
+            currentChapterId = chapterId;
+            loadQuestionsForChapter(chapterId);
+            const chapterName = chapters.find(c => c.id === chapterId).name;
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg">
+                    <h1 class="text-4xl font-bold mb-4">${chapterName}</h1>
+                    <p class="text-lg text-center mb-6" id="status-message">
+                        تم تحميل الأسئلة. اضغط على "ابدأ اللعبة" للمتابعة.
+                    </p>
+                    
+                    <div class="json-input-container w-full mt-8">
+                        <label for="json-file-input" class="block mb-2 text-white">تحميل أسئلة من ملف JSON لهذا الفصل:</label>
+                        <input type="file" id="json-file-input" accept=".json" class="w-full">
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-4 mt-6">
+                        <button id="btn-start-game" class="btn-start" onclick="startGame()">ابدأ التحدي</button>
+                        <button class="btn-start bg-blue-600 hover:bg-blue-700" onclick="startTrueFalseGame()">صح أم خطأ</button>
+                        <button class="btn-start bg-purple-600 hover:bg-purple-700" onclick="showEncyclopedia()">موسوعة الأسئلة والأجوبة</button>
+                        <button class="btn-start bg-green-600 hover:bg-green-700" onclick="startPuzzleGame()">تركيب الكلمات</button>
+                        <button class="btn-start bg-yellow-600 hover:bg-yellow-700" onclick="startMillionaireGame()">من سيربح المليون</button>
+                    </div>
+                    
+                    <button class="btn-back mt-4 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                </div>
+            `;
+            app.className = `container`;
+            document.getElementById('json-file-input').addEventListener('change', handleJsonUpload);
+        };
+
+        window.showEncyclopedia = () => {
+            if (questions.silver.length === 0 && questions.gold.length === 0 && questions.diamond.length === 0) {
+                showMessageModal("لا توجد أسئلة لعرضها في الموسوعة. يرجى تحميل ملف JSON أولاً.");
+                return;
+            }
+            encyclopediaQuestions = [
+                ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+            ];
+            encyclopediaIndex = 0;
+            displayEncyclopediaQuestion();
+        };
+
+        const displayEncyclopediaQuestion = () => {
+            if (encyclopediaQuestions.length === 0) {
+                showMessageModal("لا توجد أسئلة في هذا الفصل.");
+                showChapterSelection();
+                return;
+            }
+            const q = encyclopediaQuestions[encyclopediaIndex];
+            const stageData = stages[q.stage];
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 rounded-lg w-full">
+                    <h1 class="text-2xl font-bold mb-2 text-center">السؤال ${encyclopediaIndex + 1} من ${encyclopediaQuestions.length}</h1>
+                    <p class="text-lg text-gray-400 mb-4">${stageData.title}</p>
+                    <div class="p-6 rounded-lg shadow-md w-full bg-gray-800 text-right">
+                        <p class="text-xl font-semibold mb-4">${q.q}</p>
+                        <p class="text-lg font-medium text-green-400">الإجابة: <span class="text-white">${q.correct}</span></p>
+                    </div>
+                    <div class="flex justify-between w-full mt-6 space-x-4">
+                        <button id="prevBtn" class="btn-start bg-blue-600 hover:bg-blue-700" onclick="prevQuestion()">السابق</button>
+                        <button id="nextBtn" class="btn-start bg-blue-600 hover:bg-blue-700" onclick="nextQuestion()">التالي</button>
+                    </div>
+                    <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                </div>
+            `;
+            
+            document.getElementById('prevBtn').disabled = encyclopediaIndex === 0;
+            document.getElementById('nextBtn').disabled = encyclopediaIndex === encyclopediaQuestions.length - 1;
+        };
+
+        window.nextQuestion = () => {
+            if (encyclopediaIndex < encyclopediaQuestions.length - 1) {
+                encyclopediaIndex++;
+                displayEncyclopediaQuestion();
+            }
+        };
+
+        window.prevQuestion = () => {
+            if (encyclopediaIndex > 0) {
+                encyclopediaIndex--;
+                displayEncyclopediaQuestion();
+            }
+        };
+
+        const loadQuestionsForChapter = (chapterId) => {
+            const chapterData = defaultQuestions.find(c => c.id === chapterId);
+            if (chapterData) {
+                questions.silver = chapterData.silver;
+                questions.gold = chapterData.gold;
+                questions.diamond = chapterData.diamond;
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) {
+                    statusMessage.textContent = 'تم تحميل الأسئلة الافتراضية للفصل.';
+                }
+            } else {
+                questions = { silver: [], gold: [], diamond: [] };
+                const statusMessage = document.getElementById('status-message');
+                if (statusMessage) {
+                    statusMessage.textContent = 'لا توجد أسئلة لهذا الفصل. يمكنك رفع أسئلة جديدة.';
+                }
+            }
+            
+            const localStorageKey = `questions_chapter_${chapterId}`;
+            const localQuestions = localStorage.getItem(localStorageKey);
+            
+            if (localQuestions) {
+                try {
+                    questions = JSON.parse(localQuestions);
+                    const statusMessage = document.getElementById('status-message');
+                    if (statusMessage) {
+                        statusMessage.textContent = 'تم تحميل الأسئلة من الذاكرة المحلية بنجاح.';
+                    }
+                } catch (e) {
+                    console.error("Error parsing localStorage data, using default questions.", e);
+                    localStorage.removeItem(localStorageKey);
+                    questions = defaultQuestions.find(c => c.id === chapterId);
+                    const statusMessage = document.getElementById('status-message');
+                    if (statusMessage) {
+                        statusMessage.textContent = 'حدث خطأ في تحميل الأسئلة. سيتم استخدام الأسئلة الافتراضية.';
+                    }
+                }
+            }
+        };
+
+        window.handleJsonUpload = (event) => {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const json = JSON.parse(e.target.result);
+                    if (!json.silver || !json.gold || !json.diamond) {
+                        showMessageModal('الملف غير صالح. يرجى التأكد من أنه يحتوي على مراحل "silver", "gold", و"diamond".');
+                        return;
+                    }
+                    
+                    questions.silver = json.silver;
+                    questions.gold = json.gold;
+                    questions.diamond = json.diamond;
+                    const localStorageKey = `questions_chapter_${currentChapterId || 'new'}`;
+                    localStorage.setItem(localStorageKey, JSON.stringify(questions));
+                    showMessageModal('تم تحميل الأسئلة وحفظها في جهازك بنجاح!');
+                    
+                    if (currentChapterId) {
+                        selectChapter(currentChapterId);
+                    }
+                } catch (error) {
+                    showMessageModal('حدث خطأ في قراءة ملف JSON. يرجى التأكد من أن التنسيق صحيح.');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        window.startMillionaireGame = () => {
+            if (!currentChapterId) {
+                showMessageModal("الرجاء اختيار فصل أولاً!");
+                return;
+            }
+            const allQuestions = [
+                ...questions.silver.map(q => ({ ...q, stage: 'silver' })),
+                ...questions.gold.map(q => ({ ...q, stage: 'gold' })),
+                ...questions.diamond.map(q => ({ ...q, stage: 'diamond' }))
+            ];
+            
+            if (allQuestions.length < 15) {
+                showMessageModal("يجب أن يحتوي الفصل على 15 سؤالاً على الأقل لبدء هذه المسابقة.");
+                return;
+            }
+
+            millionaireQuestions = shuffleArray(allQuestions).slice(0, 15);
+            millionaireQuestionIndex = 0;
+            millionaireCurrentAmount = 0;
+            safeAmount = 0;
+            used5050 = false;
+            usedCallFriend = false;
+            usedAudience = false;
+            isQuestionLocked = false;
+            displayMillionaireQuestion();
+        };
+
+        const displayMillionaireQuestion = () => {
+            if (millionaireQuestionIndex >= millionaireQuestions.length) {
+                endMillionaireGame("win");
+                return;
+            }
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const shuffledOptions = shuffleArray([...questionData.options]);
+            const questionNumber = millionaireQuestionIndex + 1;
+            millionaireCurrentAmount = parseInt(millionaireAmounts[millionaireQuestionIndex].replace(/,/g, ''));
+
+            app.innerHTML = `
+                <div class="millionaire-container flex-grow flex flex-col justify-between">
+                    <div class="flex justify-between items-center w-full mb-4">
+                        <div class="flex gap-4">
+                            <button id="help5050" class="millionaire-help-icon text-white ${used5050 ? 'used' : ''}">50:50</button>
+                            <button id="helpCall" class="millionaire-help-icon text-white ${usedCallFriend ? 'used' : ''}"><i class="fas fa-phone"></i></button>
+                            <button id="helpAudience" class="millionaire-help-icon text-white ${usedAudience ? 'used' : ''}"><i class="fas fa-users"></i></button>
+                        </div>
+                        <ul class="millionaire-level-list">
+                            ${millionaireAmounts.reverse().map((amount, index) => {
+                                const level = 15 - index;
+                                let className = '';
+                                if (questionNumber === level) className = 'bg-yellow-400 text-black font-bold';
+                                if (level === 5 || level === 10 || level === 15) className += ' border-b-2 border-white';
+                                return `<li class="${className}">${level}. ${amount}</li>`;
+                            }).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="millionaire-question-box">${questionData.q}</div>
+
+                    <div class="millionaire-options grid grid-cols-2 gap-4">
+                        ${shuffledOptions.map((option, index) => `
+                            <button id="option${index}" class="millionaire-option-btn text-white" data-answer="${option}">${option}</button>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex justify-between items-center mt-6">
+                        <button id="withdrawBtn" class="btn-back bg-gray-600 hover:bg-gray-700">انسحاب</button>
+                        <button class="btn-back mt-6 bg-gray-600 hover:bg-gray-700" onclick="showChapterSelection()">العودة إلى الفصول</button>
+                    </div>
+                </div>
+            `;
+            
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const optionBtns = document.querySelectorAll('.millionaire-option-btn');
+
+            withdrawBtn.onclick = () => {
+                const finalAmount = millionaireQuestionIndex > 0 ? millionaireAmounts[millionaireQuestionIndex - 1] : "0";
+                endMillionaireGame("withdraw", finalAmount);
+            };
+
+            optionBtns.forEach(btn => {
+                btn.onclick = () => {
+                    handleMillionaireAnswer(btn.dataset.answer, questionData);
+                };
+            });
+            
+            // Help buttons
+            document.getElementById('help5050').onclick = use5050;
+            document.getElementById('helpCall').onclick = useCallFriend;
+            document.getElementById('helpAudience').onclick = useAudience;
+        };
+
+        const handleMillionaireAnswer = (userAnswer, questionData) => {
+            const isCorrect = userAnswer === questionData.correct;
+            const buttons = document.querySelectorAll('.millionaire-option-btn');
+            
+            buttons.forEach(button => {
+                button.disabled = true;
+                if (button.dataset.answer === questionData.correct) {
+                    button.classList.add('correct');
+                } else if (button.dataset.answer === userAnswer) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                playSound(soundCorrect);
+                if (millionaireQuestionIndex === 4 || millionaireQuestionIndex === 9 || millionaireQuestionIndex === 14) {
+                    safeAmount = millionaireAmounts[millionaireQuestionIndex];
+                }
+                setTimeout(() => {
+                    millionaireQuestionIndex++;
+                    displayMillionaireQuestion();
+                }, 2000);
+            } else {
+                playSound(soundIncorrect);
+                endMillionaireGame("lose");
+            }
+        };
+
+        const endMillionaireGame = (result, finalAmount = 0) => {
+            let message = "";
+            if (result === "win") {
+                message = "تهانينا! لقد ربحت مليون دولار!";
+            } else if (result === "lose") {
+                message = `للأسف، إجابتك خاطئة. المبلغ الذي حصلت عليه هو ${safeAmount} دولار.`;
+            } else if (result === "withdraw") {
+                message = `لقد انسحبت. مبلغك النهائي هو ${finalAmount} دولار.`;
+            }
+
+            app.innerHTML = `
+                <div class="flex flex-col items-center p-8 bg-gray-800 rounded-lg text-center">
+                    <div class="stage-title">نهاية اللعبة</div>
+                    <p class="text-xl mt-4">${message}</p>
+                    <button class="btn-restart mt-6" onclick="showChapterSelection()">العب مرة أخرى</button>
+                </div>
+            `;
+        };
+
+        const use5050 = () => {
+            if (used5050) return;
+            used5050 = true;
+            document.getElementById('help5050').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = Array.from(document.querySelectorAll('.millionaire-option-btn'));
+            const correctOption = options.find(btn => btn.dataset.answer === questionData.correct);
+            const incorrectOptions = options.filter(btn => btn.dataset.answer !== questionData.correct);
+            
+            shuffleArray(incorrectOptions);
+            incorrectOptions[0].style.opacity = '0';
+            incorrectOptions[1].style.opacity = '0';
+        };
+
+        const useCallFriend = () => {
+            if (usedCallFriend) return;
+            usedCallFriend = true;
+            document.getElementById('helpCall').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = shuffleArray([...questionData.options]);
+            const correctOption = questionData.correct;
+            
+            const isCorrectGuess = Math.random() < 0.5;
+            let friendGuess;
+            if (isCorrectGuess) {
+                friendGuess = correctOption;
+            } else {
+                const wrongOptions = options.filter(opt => opt !== correctOption);
+                friendGuess = wrongOptions[Math.floor(Math.random() * wrongOptions.length)];
+            }
+            
+            lifelineTitle.textContent = "الاتصال بصديق";
+            lifelineBody.innerHTML = `
+                <p>صديقك يقول: "أعتقد أن الإجابة الصحيحة هي: **${friendGuess}**."</p>
+                <p class="mt-2 text-sm text-gray-400">ملاحظة: الصديق قد لا يكون متأكداً بنسبة 100%.</p>
+            `;
+            lifelineModal.style.display = "block";
+        };
+
+        const useAudience = () => {
+            if (usedAudience) return;
+            usedAudience = true;
+            document.getElementById('helpAudience').classList.add('used');
+            
+            const questionData = millionaireQuestions[millionaireQuestionIndex];
+            const options = [...questionData.options];
+            const correctOption = questionData.correct;
+            
+            let correctPercentage = 75;
+            if (Math.random() > 0.5) { // 50% chance to have a less helpful audience
+                correctPercentage = Math.floor(Math.random() * 20) + 40; // 40-60%
+            }
+            
+            const total = 100;
+            var remaining = total - correctPercentage;
+            let percentages = {};
+            
+            options.forEach(opt => {
+                if (opt === correctOption) {
+                    percentages[opt] = correctPercentage;
+                } else {
+                    var randomRemaining = Math.floor(Math.random() * remaining);
+                    percentages[opt] = randomRemaining;
+                    remaining -= randomRemaining;
+                }
+            });
+            
+            // Distribute remaining percentage to other options
+            const otherOptions = options.filter(opt => opt !== correctOption);
+            if (otherOptions.length > 0) {
+                percentages[otherOptions[0]] += remaining;
+            }
+
+            let chartHTML = '<ul class="text-right">';
+            options.forEach(opt => {
+                chartHTML += `
+                    <li class="mb-2">
+                        <span class="font-bold">${opt}:</span>
+                        <div class="h-4 bg-blue-500 rounded-md" style="width: ${percentages[opt]}%;"></div>
+                        <span class="text-sm">${percentages[opt]}%</span>
+                    </li>
+                `;
+            });
+            chartHTML += '</ul>';
+            
+            lifelineTitle.textContent = "رأي الجمهور";
+            lifelineBody.innerHTML = chartHTML;
+            lifelineModal.style.display = "block";
+        };
+        
+        showChapterSelection();
+    });
+</script>
+</body>
+</html>
